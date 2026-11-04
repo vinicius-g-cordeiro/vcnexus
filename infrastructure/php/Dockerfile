@@ -4,6 +4,9 @@ RUN apk add --no-cache \
     postgresql-dev \
     libzip-dev \
     libpng-dev \
+    libwebp \
+    libxpm \
+    libavif \
     libjpeg-turbo-dev \
     freetype-dev \
     icu-dev \
@@ -20,24 +23,15 @@ RUN pecl install imagick \
 
 FROM base AS builder
 
-RUN docker-php-ext-configure gd \
-    --with-freetype \
-    --with-jpeg && \
-    docker-php-ext-install -j$(nproc) \
-    pdo_pgsql \
-    pgsql \
-    zip \
-    gd \
-    intl \
-    mbstring \
-    opcache \
-    exif \
-    pcntl \
-    bcmath \
-    soap
+ADD --chmod=0755 \
+    https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions \
+    /usr/local/bin/
 
-RUN pecl install xdebug-3.4.0 && \
-    docker-php-ext-enable xdebug;
+RUN install-php-extensions \
+    pdo_pgsql pgsql zip gd intl mbstring opcache exif pcntl bcmath soap
+
+# RUN pecl install xdebug-3.4.0 && \
+#     docker-php-ext-enable xdebug;
 
 RUN curl -sS https://getcomposer.org/installer | php -- \
     --install-dir=/usr/local/bin \

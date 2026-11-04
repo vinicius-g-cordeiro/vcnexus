@@ -2,7 +2,10 @@ FROM php:8.5-cli-alpine AS base
 
 RUN apk add --no-cache \
     libzip-dev \
+    libavif \
     libpng-dev \
+    libwebp \
+    libxpm \
     libjpeg-turbo-dev \
     freetype-dev \
     icu-dev \
@@ -16,22 +19,12 @@ FROM base AS builder
 
 ARG INSTALL_XDEBUG=false
 
-RUN docker-php-ext-configure gd \
-    --with-freetype \
-    --with-jpeg && \
-    docker-php-ext-install -j$(nproc) \
-    zip \
-    gd \
-    intl \
-    mbstring \
-    opcache \
-    exif \
-    pcntl \
-    bcmath \
-    soap \
-    sockets \
-    pgsql \
-    pdo_pgsql
+ADD --chmod=0755 \
+    https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions \
+    /usr/local/bin/
+
+RUN install-php-extensions \
+    zip gd intl mbstring opcache exif pcntl bcmath soap sockets pgsql pdo_pgsql
 
 RUN curl -sS https://getcomposer.org/installer | php -- \
     --install-dir=/usr/local/bin \
