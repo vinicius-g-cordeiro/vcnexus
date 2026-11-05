@@ -9,3 +9,16 @@
  */
 
 declare(strict_types=1);
+
+namespace App\Modules\Approvals\Repositories;
+
+use App\Shared\Domain\BaseRepository;
+
+final class ApprovalRepository extends BaseRepository
+{
+
+    protected function table(): string
+    {
+        return 'approvals';
+    }
+}

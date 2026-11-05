@@ -12,11 +12,18 @@ declare(strict_types=1);
 
 namespace App\Modules\Authentication\Controllers;
 
-use App\Modules\Authentication\DTOs\{LoginRequest, LogoutRequest};
+use App\Shared\Http\Request;
+use App\Shared\Http\Session;
+use App\Shared\Http\Response;
+use App\Shared\Http\Attributes\Route;
+use App\Shared\Http\Attributes\RateLimit;
+use App\Shared\Http\Attributes\Middleware;
+use App\Shared\Http\Middleware\AuthMiddleware;
 use App\Shared\Http\Controllers\BaseController;
-use App\Shared\Http\Attributes\{Route, Middleware, RateLimit};
-use App\Shared\Http\Middleware\{AuthMiddleware, GuestMiddleware, ErrorLogMiddleware};
-use App\Shared\Http\{Response, Session, Request};
+use App\Shared\Http\Middleware\GuestMiddleware;
+use App\Modules\Authentication\DTOs\LoginRequest;
+use App\Modules\Authentication\DTOs\LogoutRequest;
+use App\Shared\Http\Middleware\ErrorLogMiddleware;
 use App\Modules\Authentication\Services\AuthenticationService;
 
 #[Middleware(ErrorLogMiddleware::class)]
@@ -47,7 +54,10 @@ final class AuthenticationController extends BaseController
                 login: $this->request->post('login'),
                 password: $this->request->post('password')
             ));
-            
+
+            /// @todo Call redis to send a signal to send the new login email, async so it doesn't block the thread and freeze the login for a moment.
+            //Container::getInstance()->dispatch(new UserLoggedIn((int)$user->id, $user->name, $user->email));
+
             return Response::json(data: $user)->send(200, [], true);
         }catch(\Throwable $e) {
             dd($e);

@@ -14,12 +14,19 @@ namespace App\Bootstrap;
 
 use App\Shared\Http\Request;
 use App\Shared\Http\Response;
+use App\Shared\Events\Container as EventContainer;
 use App\Bootstrap\Routing\Router;
+use App\Modules\Tenant\Events\TenantRegistered;
 use App\Modules\Chat\Controllers\ChatController;
 use App\Modules\Users\Controllers\UserController;
+use App\Modules\Authentication\Events\UserLoggedIn;
 use App\Modules\Tenant\Controllers\TenantController;
+use App\Modules\Authentication\Events\UserRegistered;
+use App\Shared\Events\Listeners\UserLoggedInListener;
+use App\Shared\Events\Listeners\UserRegisteredListener;
 use App\Modules\Authorization\Controllers\MenuController;
 use App\Modules\Authorization\Controllers\RoleController;
+use App\Shared\Events\Listeners\TenantRegisteredListener;
 use App\Modules\Documents\Controllers\DocumentsController;
 use App\Modules\References\Controllers\ReferencesController;
 use App\Modules\Authorization\Controllers\PermissionController;
@@ -43,8 +50,8 @@ final class Application
         date_default_timezone_set(getenv('APP_TIMEZONE'));
         setlocale(LC_TIME, getenv('APP_LOCALE'), getenv('APP_LOCALE') . '.utf-8', getenv('APP_LOCALE') . '.utf-8');
 
-        /// -------------- 
-        /// REGISTER CONTROLLERS 
+        /// --------------
+        /// REGISTER CONTROLLERS
         /// --------------
         $this->router->registerControllers(
             [
@@ -59,6 +66,20 @@ final class Application
                 DocumentsController::class
             ]
         );
+
+        $events = EventContainer::getInstance();
+
+        $eventListenerMap = [
+            UserRegistered::class => [UserRegisteredListener::class],
+            UserLoggedIn::class => [UserLoggedInListener::class],
+            TenantRegistered::class => [TenantRegisteredListener::class],
+        ];
+
+        foreach($eventListenerMap as $eventClass => $listeners) {
+            foreach($listeners as $listener) {
+                $events->listen($eventClass, $listener);
+            }
+        }
 
         set_error_handler(function (int $errno, string $errstr, string $errfile, int $errline): bool {
             if ($errno === E_DEPRECATED || $errno === E_USER_DEPRECATED) {
