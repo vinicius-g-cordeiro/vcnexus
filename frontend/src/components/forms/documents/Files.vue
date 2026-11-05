@@ -96,7 +96,14 @@
 
                 <!-- Database-driven type -->
                 <div class="flex flex-col gap-1">
-                    <Select v-model="item.type_id" label="Document Type" name="documentType" id="documentType" :options="documentTypes" placeholder="Select documentType" />
+                    <Input v-model="item.label" label="Label" name="label" id="label" placeholder="Enter a label for the file" :required="true" />
+
+                    <Input v-model="item.tags" label="Tags" name="tags" id="tags" placeholder="Enter tags separated by commas" :required="false" />
+
+                    <Select v-model="item.type_id" label="Document Type" name="documentType" id="documentType" :options="documentTypes" @change="setType(item.id, $event.target.value)" placeholder="Select type of document" />
+
+                    <Select v-model="item.owner_type_id" label="Owner Type" name="ownerType" id="ownerType" :options="ownerTypes"  placeholder="Select the owner type for this document" />
+
                 </div>
             </div>
         </div>
@@ -110,6 +117,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import Select from '@/components/inputs/Select.vue'
+import Input from '@/components/inputs/Input.vue'
 
 const props = defineProps({
     modelValue: {
@@ -117,6 +125,10 @@ const props = defineProps({
         default: () => [],
     },
     documentTypes: {
+        type: Array,
+        default: () => [],
+    },
+    ownerTypes: {
         type: Array,
         default: () => [],
     },
@@ -186,11 +198,14 @@ function iconFor(kind) {
     return icons[kind] ?? icons.file
 }
 
-function createItem(file, type_id = '') {
+function createItem(file, type_id = '', label = '', tags = '', owner_type_id = '') {
     return {
         id: ++nextId,
         file,
         type_id: type_id == null ? '' : String(type_id),
+        tags: tags === null ? '' : String(tags),
+        label: label === null ? '' : String(label),
+        owner_type_id: owner_type_id == null ? '' : String(owner_type_id),
         kind: kindOf(file),
         preview: URL.createObjectURL(file),
     }
@@ -270,6 +285,9 @@ function emitFiles() {
     emit('update:modelValue', files.value.map(item => ({
         file: item.file,
         type_id: item.type_id,
+        label: item.label,
+        tags: item.tags,
+        owner_type_id: item.owner_type_id,
     })))
 }
 
@@ -303,7 +321,7 @@ watch(
         files.value = incoming
             .filter(entry => entry?.file instanceof File)
             .slice(0, props.maxFiles)
-            .map(entry => createItem(entry.file, entry.type_id))
+            .map(entry => createItem(entry.file, entry.type_id, entry.label, entry.tags, entry.owner_type_id))
     },
     { immediate: true },
 )

@@ -13,9 +13,11 @@ declare(strict_types=1);
 namespace Tools\SchemaCompiler;
 
 use App\Schemas\AbstractSchema;
-use App\Shared\Schema\Compiler\{AttributeReader, ColumnResolver};
-use Tools\SchemaCompiler\Generators\{ModelGenerator, MigrationGenerator};
 use Tools\SchemaCompiler\MigrationSequence;
+use App\Shared\Schema\Compiler\ColumnResolver;
+use App\Shared\Schema\Compiler\AttributeReader;
+use Tools\SchemaCompiler\Generators\ModelGenerator;
+use Tools\SchemaCompiler\Generators\MigrationGenerator;
 
 final class Compiler {
 
@@ -37,9 +39,10 @@ final class Compiler {
 
         $number = $this->sequence->numberFor($schema->table);
         $paddedNumber = str_pad((string) $number, 3, '0', STR_PAD_LEFT);
-        
-        $generatedSql = $this->migrationGenerator->generate($schema->table, $columns, $schemaClass); 
 
+        $generatedSql = $this->migrationGenerator->generate($schema->table, $columns, $schemaClass);
+
+        error_log("\r\nCompiling {$schemaClass}...\r\n schema: " . print_r($schema, true) . "\r\n columns: " . print_r($columns, true) . "\r\n generatedSql: " . print_r($generatedSql, true) . "\r\n");
         if(empty($typeToCompile) || $typeToCompile === 'model') {
             $modelClass = $this->modelGenerator->deriveModelClass($schemaClass);
             $modelCode = $this->modelGenerator->generate($schemaClass, $schema, $columns);

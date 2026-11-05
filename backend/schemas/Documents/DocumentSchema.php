@@ -26,17 +26,17 @@ final class DocumentSchema extends AbstractSchema
 {
     public string $table = 'documents';
 
-    #[Column(type: 'smallint', length: 1, default: 1)]
+    #[Column(type: 'varchar', length: 255)]
     #[Nullable(nullable: false)]
-    public ?int $name;
+    public string $name;
 
-    #[Column(type: 'smallint', length: 1, default: 1)]
+    #[Column(type: 'varchar', length: 255)]
     #[Nullable(nullable: true)]
-    public ?int $label;
+    public ?string $label;
 
     #[Column(type: 'varchar', length: 255, default: null)]
     #[Nullable(nullable: true)]
-    public string $tags;
+    public ?string $tags;
 
     #[Column(type: 'varchar', length: 100, default: null)]
     #[Nullable(nullable: true)]
@@ -48,13 +48,13 @@ final class DocumentSchema extends AbstractSchema
 
     #[Column(type: 'bigint', default: null)]
     #[Nullable(nullable: false)]
-    public ?string $type_id;
+    public ?int $type_id;
 
     #[Column(type: 'bigint', default: null)]
-    #[Nullable(nullable: false)]
-    public ?string $owner_type_id;
+    #[Nullable(nullable: true)]
+    public ?int $owner_type_id;
 
     #[Column(type: 'bigint', default: null)]
-    #[Nullable(nullable: false)]
-    public ?string $owner_id;
+    #[Nullable(nullable: true)]
+    public ?int $owner_id;
 }

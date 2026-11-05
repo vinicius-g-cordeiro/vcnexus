@@ -14,6 +14,7 @@ namespace App\Modules\Documents\Controllers;
 
 use App\Shared\Http\Request;
 use App\Shared\Http\Session;
+use App\Shared\Helpers\Files;
 use App\Shared\Http\Response;
 use App\Shared\Http\DTOValidator;
 use App\Shared\Http\Attributes\Route;
@@ -21,6 +22,7 @@ use App\Shared\Http\Attributes\Middleware;
 use App\Shared\Http\Middleware\AuthMiddleware;
 use App\Shared\Http\Controllers\BaseController;
 use App\Modules\Documents\DTOs\DocumentListRequest;
+use App\Modules\Documents\DTOs\DocumentStoreContext;
 use App\Modules\Documents\Services\DocumentsService;
 use App\Shared\Http\Middleware\TenantResolverMiddleware;
 
@@ -47,7 +49,18 @@ final class DocumentsController extends BaseController
     #[Route(methods: ['POST'], path: '/')]
     public function store() : ?Response {
         try{
-            /// @todo implement the saving of the documents.
+
+            $files = Files::rearrange_files(files: $this->request->files('documents'));
+            $params = $this->request->params();
+            $documentStoreContext = DocumentStoreContext::fromArray([
+                'files' => (array)$files,
+                'post' => (array)$params
+            ]);
+            $this->validator->validate($documentStoreContext);
+
+            $document = $this->service->store($documentStoreContext);
+            return Response::json(data: $document, message: 'success')->send(201, [], true);
+
         }catch(\Throwable $th){
             throw $th;
         }

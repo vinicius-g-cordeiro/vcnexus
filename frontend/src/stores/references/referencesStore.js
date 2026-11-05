@@ -35,6 +35,7 @@ export const useReferencesStore = defineStore("references", {
     tenant_types: [],
     legal_entity_types: [],
     document_types: [],
+    owner_types: [],
   }),
   actions: {
     async fetchCountries(params) {
@@ -316,7 +317,20 @@ export const useReferencesStore = defineStore("references", {
       } finally {
         this.loading = false;
       }
-    }
+    },
+    async fetchOwnerTypeOptions(params){
+      this.loading = true;
+      this.error = null;
+      try {
+        const response = await referencesService.fetchOwnerTypeOptions(params);
+        this.owner_types = response.data.list;
+        return true;
+      } catch (e) {
+        this.error = e.message;
+      } finally {
+        this.loading = false;
+      }
+    },
   },
 })
 

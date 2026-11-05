@@ -92,6 +92,10 @@ const referencesService = {
     async fetchDocumentTypeOptions(params){
       const response = await api.query('/references/document-types/', { params })
       return response.data
+    },
+    async fetchOwnerTypeOptions(params){
+      const response = await api.query('/references/owner-types/', { params })
+      return response.data
     }
 }
 

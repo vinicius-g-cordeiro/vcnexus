@@ -15,13 +15,13 @@ namespace App\Shared\Schema\Attributes;
 use Attribute;
 
 #[Attribute(Attribute::TARGET_CLASS | Attribute::IS_REPEATABLE)]
-abstract class Constraint
+class Constraint
 {
     /**
      * @param string $name - 'fk_users_tenant
      * @param array<string> $columns - ['id']
-     * @param bool $deferred - false 
-     * 
+     * @param bool $deferred - false
+     *
      * @code '''
      *   CONSTRAINT "fk_users_tenant"
      *   FOREIGN KEY ("tenant_id")

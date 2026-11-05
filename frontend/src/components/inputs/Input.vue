@@ -179,7 +179,7 @@ const updatePasswordMeter = () => {
         </label>
 
         <div class="relative" v-if="type !== 'textarea'">
-            <input @keypress="type === 'password' && showPassword ? updatePasswordMeter() : null" class="bg-zinc-100 dark:bg-zinc-800 p-1 border border-olive-wood-500 dark:border-zinc-600 focus:outline-olive-wood-500 w-full text-xs" ref="input"
+            <input @keypress="type === 'password' && showPassword ? updatePasswordMeter() : null" class="bg-zinc-100 dark:bg-zinc-800 p-1 border border-olive-wood-500 dark:border-zinc-600 rounded-md focus:outline-olive-wood-500 w-full text-xs" ref="input"
                 :type="showPassword ? (isPasswordVisible ? 'text' : 'password') : type" :placeholder="placeholder" :disabled="disabled" :readonly="readonly" :autocomplete="autocomplete" :autofocus="autofocus" :required="required" :name="name" :id="id" :class="classes" :value="modelValue"
                 @input="updateValue" :max="maxlength" :min="minlength" :maxlength="maxlength" :minlength="minlength" @focus="type === 'password' && showPassword ? updatePasswordMeter() : null" />
             <template v-if="showPassword">
@@ -190,7 +190,7 @@ const updatePasswordMeter = () => {
             </template>
         </div>
 
-        <textarea v-else-if="type === 'textarea'" class="bg-zinc-100 dark:bg-zinc-800 p-1 border border-olive-wood-500 dark:border-zinc-600 focus:outline-olive-wood-500 w-full text-xs" ref="input" :placeholder="placeholder" :disabled="disabled" :readonly="readonly" :autocomplete="autocomplete" :autofocus="autofocus" :required="required" :name="name" :id="id" :class="classes" :value="modelValue"
+        <textarea v-else-if="type === 'textarea'" class="bg-zinc-100 dark:bg-zinc-800 p-1 border border-olive-wood-500 dark:border-zinc-600 rounded-md focus:outline-olive-wood-500 w-full text-xs" ref="input" :placeholder="placeholder" :disabled="disabled" :readonly="readonly" :autocomplete="autocomplete" :autofocus="autofocus" :required="required" :name="name" :id="id" :class="classes" :value="modelValue"
             @input="updateValue" :maxlength="maxlength" :minlength="minlength"></textarea>
         <template v-if="passwordMeter">
             <canvas class="right-0 bottom-1 left-0 h-1 transition-all duration-500 ease-in-out" ref="meter" @input="updatePasswordMeter"></canvas>

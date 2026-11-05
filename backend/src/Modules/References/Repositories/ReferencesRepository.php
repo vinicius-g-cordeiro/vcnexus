@@ -13,7 +13,6 @@ declare(strict_types=1);
 namespace App\Modules\References\Repositories;
 
 use ADOConnection;
-use App\Modules\References\Models\DocumentType;
 use App\Shared\Http\Request;
 use App\Shared\Domain\BaseRepository;
 use App\Infrastructure\Database\Hydrator;
@@ -25,6 +24,7 @@ use App\Modules\References\Models\Ethnicities;
 use App\Modules\References\Models\Nationality;
 use App\Modules\References\Models\BusinessType;
 use App\Modules\References\Models\ContactTypes;
+use App\Modules\References\Models\DocumentType;
 use App\Modules\References\Models\EducationalType;
 use App\Modules\References\Models\LegalEntityType;
 use App\Modules\References\DTOs\CityRequestContext;
@@ -38,6 +38,7 @@ use App\Modules\References\Models\SexualOrientation;
 use App\Modules\References\DTOs\StateResponseContext;
 use App\Modules\References\Models\SubscriptionStatus;
 use App\Modules\References\DTOs\CountryRequestContext;
+use App\Modules\Platform\Ownership\Models\OwnableTypes;
 use App\Modules\References\DTOs\CountryResponseContext;
 use App\Modules\References\DTOs\MaritalStatusResponseContext;
 
@@ -433,7 +434,6 @@ final class ReferencesRepository extends BaseRepository {
         return $result;
     }
 
-
     public function getDocumentTypes(): ?array {
         $query = <<<SQL
             SELECT id, uuid, label, description, name, active
@@ -448,6 +448,23 @@ final class ReferencesRepository extends BaseRepository {
         }
 
         $result = Hydrator::hydrateMany(DocumentType::class, $result);
+        return $result;
+    }
+
+    public function getOwnerTypes(): ?array {
+        $query = <<<SQL
+            SELECT id, uuid, name, active
+            FROM ownable_types
+            WHERE active = 1
+        SQL;
+
+        $result = $this->scopedQuery($query);
+
+        if (empty($result) || $result === false) {
+            return [];
+        }
+
+        $result = Hydrator::hydrateMany(OwnableTypes::class, $result);
         return $result;
     }
 

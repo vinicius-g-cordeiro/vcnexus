@@ -20,14 +20,14 @@
                     <span>{{ submitError }}</span>
                 </div>
 
-                <Files v-if="selectedSection === 'files'" v-model="draft.documents" :document-types="documentTypeOptions" :documents="draft.documents" :max-files="10" :max-file-size="10485760" />
+                <Files v-if="selectedSection === 'files'" v-model="draft.documents" :document-types="documentTypeOptions" :owner-types="ownerTypeOptions" :documents="draft.documents" :max-files="10" :max-file-size="10485760" />
 
-                            <div class="flex items-center gap-3 mt-6 max-w-2xl">
-                <button type="button" :disabled="submitting" @click="handleCreate" class="flex items-center gap-2 bg-zinc-900 hover:bg-zinc-700 dark:bg-zinc-100 dark:hover:bg-zinc-300 disabled:opacity-50 px-4 py-2 rounded-md font-medium text-white dark:text-zinc-900 text-sm transition-colors">
-                    <i v-if="submitting" class="animate-spin bi bi-arrow-repeat"></i>
-                    {{ submitting ? 'Creating...' : 'Save' }}
-                </button>
-            </div>
+                <div class="flex items-center gap-3 mt-6 max-w-2xl">
+                    <button type="button" :disabled="submitting" @click="handleCreate" class="flex items-center gap-2 bg-zinc-900 hover:bg-zinc-700 dark:bg-zinc-100 dark:hover:bg-zinc-300 disabled:opacity-50 px-4 py-2 rounded-md font-medium text-white dark:text-zinc-900 text-sm transition-colors">
+                        <i v-if="submitting" class="animate-spin bi bi-arrow-repeat"></i>
+                        {{ submitting ? 'Creating...' : 'Save' }}
+                    </button>
+                </div>
             </main>
 
         </div>
@@ -44,6 +44,7 @@ const referencesStore = useReferencesStore()
 const documentsStore = useDocumentsStore()
 
 const documentTypeOptions = computed(() => referencesStore.document_types.map(t => ({ label: t.label, value: t.id })))
+const ownerTypeOptions = computed(() => referencesStore.owner_types.map(t => ({ label: t.name, value: t.id })))
 const sections = ref([
     { name: 'files', label: 'Document', required: false, icon: 'bi bi-file-earmark'}
 
@@ -58,6 +59,7 @@ const draft = reactive({
 
 onMounted(async() => {
     await referencesStore.fetchDocumentTypeOptions()
+    await referencesStore.fetchOwnerTypeOptions()
 })
 
 
@@ -68,9 +70,10 @@ async function handleCreate() {
         const payload = new FormData()
 
         draft.documents.forEach((document, index) => {
-            console.log(index, document.file)
-            payload.append(`documents[${index}][file]`, document.file)
+            payload.append(`documents[${index}]`, document.file)
             payload.append(`documents[${index}][type_id]`, document.type_id)
+            payload.append(`documents[${index}][label]`, document.label)
+            payload.append(`documents[${index}][tags]`, document.tags)
         })
 
         const { uuid } = await documentsStore.createDocument(payload)

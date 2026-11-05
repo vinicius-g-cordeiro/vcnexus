@@ -452,4 +452,22 @@ final class ReferencesService extends BaseService {
         }
     }
 
+    public function getOwnerTypes(): ?array {
+        $key = 'owner_types';
+
+        $cached = $this->getCached($key);
+
+        if ($cached !== null) {
+            return $cached;
+        }
+
+        $ownerTypes = $this->referenceRepository->getOwnerTypes();
+
+        if ($ownerTypes !== null) {
+            $this->setCached($key, $ownerTypes);
+
+            return $ownerTypes;
+        }
+    }
+
 }

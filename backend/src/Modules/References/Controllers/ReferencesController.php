@@ -246,4 +246,14 @@ final class ReferencesController extends BaseController {
             throw $th;
         }
     }
+
+    #[Route(path: '/owner-types/', methods: ['QUERY','GET'])]
+    public function getOwnerTypes(): Response {
+        try {
+            $ownerTypes = $this->service->getOwnerTypes();
+            return Response::json(data: object(list: $ownerTypes), message:'success')->send(200, [], true);
+        } catch (\Throwable $th) {
+            throw $th;
+        }
+    }
 }

@@ -32,9 +32,7 @@ class AuthMiddleware implements MiddlewareInterface {
         }
 
         $request = $request->withAttribute('user_id', (string)$user->id);
-
         // error_log(sprintf("%s - Authenticated user: %s with Request attribute user_id with value of %s", __METHOD__, $user->id, (string)$request->attribute('user_id')), 1);
-
         return $next($request);
     }
 }

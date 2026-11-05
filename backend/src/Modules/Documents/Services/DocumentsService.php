@@ -13,18 +13,68 @@ declare(strict_types=1);
 namespace App\Modules\Documents\Services;
 
 use ADOConnection;
+use App\Shared\Helpers\Files;
 use App\Shared\Domain\BaseService;
 use App\Modules\Documents\DTOs\DocumentListRequest;
+use App\Modules\Documents\DTOs\DocumentStoreContext;
 use App\Modules\Documents\Repositories\DocumentsRepository;
+use App\Modules\Documents\DTOs\DocumentStoreDatabaseContext;
 
 final class DocumentsService extends BaseService
 {
+    private const DOCUMENTS_UPLOAD_PATH = '/var/www/storage/upload/documents/';
+    private const DOCUMENTS_STORAGE_PATH = '/storage/upload/documents/';
+
     public function __construct(ADOConnection $db, ?string $tenant_id, ?string $user_id, ?array $roles, private DocumentsRepository $documentsRepository) {
         parent::__construct($db, $tenant_id, $user_id, $roles);
     }
 
     public function list(?DocumentListRequest $parameters = null): ?array {
         return $this->documentsRepository->list($parameters);
+    }
+
+    public function store(?DocumentStoreContext $context): ?array {
+
+        $documentWasSaved = $this->transactional(function () use ($context) {
+            $savedFiles = [];
+            array_walk($context->files, function ($file, $key) use ($context, &$savedFiles) {
+                $documentType = $context->post['documents'][$key]['type_id'] ?? 1;
+                // Retrieve the document type name from the database
+                $docType = $this->documentsRepository->getDocumentTypeNameById((int)$documentType);
+                if (!$docType) {
+                    throw new \Exception('Invalid document type ID: ' . $documentType);
+                }
+
+                $savedFile = Files::upload_file(files: $file, path: self::DOCUMENTS_UPLOAD_PATH . $docType . '/');
+                if ($savedFile === null) {
+                    throw new \Exception('Failed to upload file: ' . $file['name']);
+                }
+
+                $documentDatabaseStoreContext = DocumentStoreDatabaseContext::fromArray([
+                    'name' => $context->post['documents'][$key]['name'] ?? $file['name'],
+                    'label' => $context->post['documents'][$key]['label'] ?? null,
+                    'slug' => $context->post['documents'][$key]['slug'] ?? null,
+                    'path' => $savedFile['filename'] ?? null,
+                    'tags' => mb_strtolower($context->post['documents'][$key]['tags'], 'UTF-8') ?? null,
+                    'type_id' => isset($context->post['documents'][$key]['type_id']) ? (int)$context->post['documents'][$key]['type_id'] : null,
+                ]);
+
+                $storedFile = $this->documentsRepository->store($documentDatabaseStoreContext);
+
+                if ($storedFile === null) {
+                    @unlink($documentDatabaseStoreContext->path); // Rollback file upload if database save fails
+                    throw new \Exception('Failed to store file metadata in the database for file: ' . $file['name']);
+                }
+
+                $savedFiles[] = $storedFile;
+
+                return $savedFile;
+            });
+
+            return $savedFiles;
+        });
+
+        return $documentWasSaved;
     }
 
 }
