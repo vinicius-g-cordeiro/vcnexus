@@ -100,6 +100,16 @@ const routes = [
               title: "Edit User",
             },
           },
+          {
+            path: '/user/documents/:owner_type/:owner_uuid',
+            name: 'users.documents',
+            component: () => import('@/views/documents/List.vue'),
+            meta: {
+              breadcrumbs: [],
+              actions: [],
+              title: "User Documents",
+            }
+          }
         ]
       },
       {

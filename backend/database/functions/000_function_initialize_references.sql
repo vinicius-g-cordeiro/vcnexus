@@ -1,10 +1,11 @@
 CREATE OR REPLACE FUNCTION initialize_references() RETURNS TABLE (v_id BIGINT) LANGUAGE plpgsql AS $$ BEGIN
-INSERT INTO ownable_types (name)
-VALUES ('user_credentials'),
-    ('tenants'),
-    ('suppliers'),
-    ('deliveries'),
-    ('orders') ON CONFLICT DO NOTHING;
+INSERT INTO ownable_types (name, label)
+VALUES ('user_credentials', 'Users'),
+    ('tenants', 'Tenants'),
+    ('suppliers', 'Suppliers'),
+    ('deliveries', 'Deliveries'),
+    ('projects', 'Projects'),
+    ('orders', 'Orders') ON CONFLICT DO NOTHING;
 INSERT INTO subscription_types (name, label, description)
 VALUES('free', 'Free', 'Free plan'),
     ('trial', 'Trial', 'Trial plan'),

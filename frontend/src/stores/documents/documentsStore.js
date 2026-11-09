@@ -44,6 +44,19 @@ export const useDocumentsStore = defineStore("documents", {
       } finally {
         this.loading = false;
       }
+    },
+    async fetchOwnerDocuments(owner_type, owner_uuid){
+      this.loading = true
+      this.error =null
+      try{
+        const response = await documentsService.fetchOwnerDocuments(owner_type, owner_uuid)
+        this.documents = response.data.list
+        return true
+      }catch(error){
+        this.error = error.message;
+      } finally {
+        this.loading = false;
+      }
     }
   },
 });

@@ -77,4 +77,9 @@ final class DocumentsService extends BaseService
         return $documentWasSaved;
     }
 
+    public function getOwnerDocuments(?string $ownerType = null, ?string $ownerUuid = null) : ?array {
+        $documents = $this->documentsRepository->getOwnerDocuments($ownerType, $ownerUuid);
+        return $documents;
+    }
+
 }

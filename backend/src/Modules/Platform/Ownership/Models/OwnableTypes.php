@@ -19,6 +19,7 @@ final class OwnableTypes extends BaseModel
     public ?string $uuid;
     public ?int $active;
     public string $name;
+    public ?string $label;
     public function __construct() {}
 
     public function toArray(): array
@@ -33,6 +34,7 @@ final class OwnableTypes extends BaseModel
         $newObject->uuid = isset($data['uuid']) ? $data['uuid'] : null;
         $newObject->active = isset($data['active']) ? (int) $data['active'] : null;
         $newObject->name = isset($data['name']) ? $data['name'] : null;
+        $newObject->label = isset($data['label']) ? $data['label'] : null;
         return $newObject;
     }
 }

@@ -44,7 +44,7 @@ const referencesStore = useReferencesStore()
 const documentsStore = useDocumentsStore()
 
 const documentTypeOptions = computed(() => referencesStore.document_types.map(t => ({ label: t.label, value: t.id })))
-const ownerTypeOptions = computed(() => referencesStore.owner_types.map(t => ({ label: t.name, value: t.id })))
+const ownerTypeOptions = computed(() => referencesStore.owner_types.map(t => ({ label: t.label, value: t.id })))
 const sections = ref([
     { name: 'files', label: 'Document', required: false, icon: 'bi bi-file-earmark'}
 

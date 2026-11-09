@@ -66,4 +66,15 @@ final class DocumentsController extends BaseController
         }
     }
 
+    #[Route(methods: ['QUERY', 'GET'], path: '/owner/{owner_type}/{owner_uuid}')]
+    public function getOwnerDocuments(?string $owner_type = null, ?string $owner_uuid = null) : ?Response{
+        try{
+            $ownerDocuments = $this->service->getOwnerDocuments($owner_type, $owner_uuid);
+            return Response::json(data: $ownerDocuments, message:'success')->send(200, [], true);
+        }
+        catch(\Throwable $th){
+            throw $th;
+        }
+    }
+
 }

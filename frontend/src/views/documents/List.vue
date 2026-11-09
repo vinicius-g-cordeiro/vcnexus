@@ -1,14 +1,20 @@
 <script setup>
 import { ref, computed, watch,onMounted } from 'vue'
 import FilterForm from '@/components/forms/FilterForm.vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useListing } from '@/composables/useListing'
 import { useReferencesStore } from '@/stores/references/referencesStore'
 import { useDocumentsStore } from '@/stores/documents/documentsStore'
 
+const route = useRoute();
 const storageBase = import.meta.env.VITE_API_URL
-
 const referencesStore = useReferencesStore()
 const documentsStore = useDocumentsStore()
+
+
+const owner_uuid = route.params.owner_uuid
+const owner_type = route.params.owner_type
+
 
 const filters = ref({})
 
@@ -19,7 +25,10 @@ let fields = [
     { name: 'status', label: 'Status', type: 'select', default: 1 , options: [{ value: '1', label: 'Active' }, { value: '0', label: 'Inactive' }] },
 ]
 
-const { items, loading, error, meta, load, clear } = useListing('/documents', 10)
+
+
+const { items, loading, error, meta, load, clear } = useListing('/documents/' + (owner_uuid && owner_type ? (`owner/${owner_type}/${owner_uuid}`) : ''), 10)
+
 
 const lastPage = computed(() => Math.max(1, Math.ceil(meta.total / meta.perPage)))
 const from = computed(() => (meta.total === 0 ? 0 : (meta.page - 1) * meta.perPage + 1))
@@ -89,6 +98,8 @@ function activate(uuid) {
         search(filters.value)
     }
 }
+
+
 
 </script>
 

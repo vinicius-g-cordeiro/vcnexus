@@ -453,7 +453,7 @@ final class ReferencesRepository extends BaseRepository {
 
     public function getOwnerTypes(): ?array {
         $query = <<<SQL
-            SELECT id, uuid, name, active
+            SELECT id, uuid, name, label, active
             FROM ownable_types
             WHERE active = 1
         SQL;

@@ -95,4 +95,50 @@ final class DocumentsRepository extends BaseRepository
         return null;
     }
 
+    public function getOwnerDocuments(?string $ownerType = null, ?string $ownerUuid = null) : ?array {
+        $select = 'SELECT d.*, dt.label AS type_label, dt.name AS type_name, ot.name AS owner_type';
+        $from = ' FROM documents d ';
+
+        $join = 'INNER JOIN ownable_types ot ON ot.id = d.owner_type_id
+                INNER JOIN document_types dt ON dt.id = d.type_id';
+
+        $params = [];
+
+        $where = ' WHERE 1 = 1';
+
+        if(isset($ownerUuid) && !empty($ownerUuid)) {
+
+            $owner = $this->db->GetRow(
+                'SELECT name FROM ownable_types WHERE id = ?',
+                [$ownerType]
+            );
+
+            if (!$owner) {
+                throw new \InvalidArgumentException('Invalid owner type.');
+            }
+            $ownerTable = $owner['name'];
+
+            $join .= " INNER JOIN $ownerTable otb on otb.id = d.owner_id";
+
+            $where .= " AND otb.id = ?";
+            $params[] = $ownerUuid;
+        }
+
+        $order = ' ORDER BY d.created_at ASC';
+
+        $response = $this->scopedQuery(
+            $select . $from . $join . $where . $order,
+            $params,
+            $parameters?->paginate ?? true,
+            $parameters?->per_page ?? 15,
+            $parameters?->page ?? 1,
+            'SELECT COUNT(*)' . $from . $join . $where
+        );
+
+        return [
+            'list' => Hydrator::hydrateMany(DocumentListResponse::class, $response['data']??$response??[]),
+            'meta' => $response['meta']??[],
+        ];
+    }
+
 }

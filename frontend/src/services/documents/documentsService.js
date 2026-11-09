@@ -8,6 +8,10 @@ const documentsService = {
     async createDocument(form){
       const response = await api.post('/documents/', form)
       return response.data
+    },
+    async fetchOwnerDocuments(owner_type, owner_uuid){
+      const response = await api.query(`/documents/owner/${owner_type}/${owner_uuid}/`, {owner_type: owner_type, owner_uuid: owner_uuid})
+      return response.data
     }
 }
 

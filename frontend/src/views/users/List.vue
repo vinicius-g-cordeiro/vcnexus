@@ -167,7 +167,12 @@ async function unblock(uuid) {
                                 </div>
                             </td>
                             <td class="flex flex-col gap-2 px-4 py-3">
-
+                                <p class="items-center text-md italic">
+                                    <router-link :to="{name: 'users.documents', params: {owner_type: 1, owner_uuid: item.id} }">
+                                        <i class="bi bi-file-earmark"></i>
+                                        <span>Documents</span>
+                                    </router-link>
+                                </p>
                                 <p class="items-center rounded-full text-md">
                                     <b class="text-olive-wood-400">Organization:</b>
                                     <strong class="font-bold">{{ item.organization_name }}</strong>
