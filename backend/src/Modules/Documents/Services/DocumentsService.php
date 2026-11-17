@@ -57,6 +57,8 @@ final class DocumentsService extends BaseService
                     'path' => $savedFile['filename'] ?? null,
                     'tags' => mb_strtolower($context->post['documents'][$key]['tags'], 'UTF-8') ?? null,
                     'type_id' => isset($context->post['documents'][$key]['type_id']) ? (int)$context->post['documents'][$key]['type_id'] : null,
+                    'owner_id' => isset($context->post['documents'][$key]['owner_id']) ? (int)$context->post['documents'][$key]['owner_id'] : null,
+                    'owner_type_id' => isset($context->post['documents'][$key]['owner_type_id']) ? (int)$context->post['documents'][$key]['owner_type_id'] : null,
                 ]);
 
                 $storedFile = $this->documentsRepository->store($documentDatabaseStoreContext);

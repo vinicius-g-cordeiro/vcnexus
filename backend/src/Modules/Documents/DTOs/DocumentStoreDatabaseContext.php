@@ -24,6 +24,8 @@ final class DocumentStoreDatabaseContext implements DataTransferObjectInterface 
         public ?string $path,
         public ?string $tags,
         public ?int $type_id,
+        public ?int $owner_type_id,
+        public ?int $owner_id
     )
     {}
 
@@ -38,7 +40,9 @@ final class DocumentStoreDatabaseContext implements DataTransferObjectInterface 
             slug: Utils::slugify(pathinfo(($data['label'] . $data['tags']) ?? '', PATHINFO_FILENAME)),
             path: $data['path'] ?? null,
             tags: $data['tags'] ?? null,
-            type_id: $data['type_id'] ?? null
+            type_id: $data['type_id'] ?? null,
+            owner_type_id: $data['owner_type_id'] ?? null,
+            owner_id: $data['owner_id'] ?? null
         );
     }
 }

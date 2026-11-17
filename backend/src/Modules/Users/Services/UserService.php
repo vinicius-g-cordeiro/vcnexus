@@ -313,6 +313,12 @@ final class UserService extends BaseService
         return $user;
     }
 
+    public function user(string $uuid): ?UserProfile
+    {
+        $user = $this->userProfileRepository->user($uuid);
+        return $user;
+    }
+
     public function credentials(string $uuid): ?UserCredentialsResponse
     {
         $user = $this->userProfileRepository->credentials($uuid);

@@ -1,6 +1,10 @@
 import api from '@/services/apiService'
 
 const userService = {
+    async fetchUserById(id) {
+        const response = await api.query(`/users/${id}`, { withCredentials: true })
+        return response.data
+    },
     async fetchProfile(uuid) {
         const response = await api.query(`/users/profile/${uuid}`, { withCredentials: true })
         return response.data

@@ -40,6 +40,7 @@ import { useReferencesStore } from '@/stores/references/referencesStore'
 import { useDocumentsStore } from '@/stores/documents/documentsStore'
 import Files from '@/components/forms/documents/Files.vue'
 
+const route = useRoute()
 const referencesStore = useReferencesStore()
 const documentsStore = useDocumentsStore()
 
@@ -49,6 +50,12 @@ const sections = ref([
     { name: 'files', label: 'Document', required: false, icon: 'bi bi-file-earmark'}
 
 ])
+
+
+const owner_uuid = route.params.owner_uuid || null
+const owner_type = route.params.owner_type || null
+
+
 const submitting = ref(false)
 const submitError = ref(null)
 const selectedSection = ref('files')
@@ -74,6 +81,8 @@ async function handleCreate() {
             payload.append(`documents[${index}][type_id]`, document.type_id)
             payload.append(`documents[${index}][label]`, document.label)
             payload.append(`documents[${index}][tags]`, document.tags)
+            payload.append(`documents[${index}][owner_id]`, owner_uuid)
+            payload.append(`documents[${index}][owner_type_id]`, owner_type)
         })
 
         const { uuid } = await documentsStore.createDocument(payload)

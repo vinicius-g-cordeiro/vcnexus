@@ -20,9 +20,23 @@ export const useUserStore = defineStore("users", {
     loading: false,
     error: null,
     permissions: null,
+    user: null
   }),
 
   actions: {
+    async fetchUserById(id){
+      this.loading = true;
+      this.error = null;
+      try {
+        const response = await userService.fetchUserById(id);
+        this.user = response.data;
+        return true;
+      } catch (e) {
+        this.error = e.message;
+      } finally {
+        this.loading = false;
+      }
+    },
     async fetchProfile(uuid) {
       this.loading = true;
       this.error = null;

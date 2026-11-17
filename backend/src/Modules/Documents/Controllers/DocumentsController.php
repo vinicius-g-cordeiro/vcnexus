@@ -49,7 +49,6 @@ final class DocumentsController extends BaseController
     #[Route(methods: ['POST'], path: '/')]
     public function store() : ?Response {
         try{
-
             $files = Files::rearrange_files(files: $this->request->files('documents'));
             $params = $this->request->params();
             $documentStoreContext = DocumentStoreContext::fromArray([

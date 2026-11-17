@@ -139,6 +139,30 @@ final class UserProfileRepository extends BaseRepository
         return $user;
     }
 
+    public function user(string $id): ?UserProfile {
+
+        $select = <<<SQL
+            SELECT up.*
+            FROM user_credentials uc
+            inner join user_profile up on uc.id = up.user_id
+            inner join tenant_memberships tm on tm.user_id = uc.id
+            inner join tenants t on t.id = tm.tenant_id
+            inner join business b on b.tenant_id = t.id
+        SQL;
+
+        $where = ' WHERE uc.id = ?';
+
+        $user = $this->scopedQuery($select . $where, [$id], false)[0] ?? null;
+
+        if (!$user) {
+            return null;
+        }
+
+        $user = Hydrator::hydrate(UserProfile::class, $user);
+
+        return $user;
+    }
+
     public function credentials(string $uuid): ?UserCredentialsResponse {
         $select = <<<SQL
             SELECT uc.id, uc.uuid, uc.active, uc.email, uc.blocked, uc.status, tm.tenant_id, uc.username

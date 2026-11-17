@@ -189,6 +189,16 @@ const routes = [
             }
           },
           {
+            path: '/new/:owner_type/:owner_uuid',
+            name: 'documents.create.user',
+            component: () => import('@/views/documents/New.vue'),
+            meta: {
+              breadcrumbs: [],
+              actions: [],
+              title: 'Documents',
+            }
+          },
+          {
             path: '/edit/:uuid',
             name: 'documents.edit',
             component: () => import('@/views/documents/New.vue'),

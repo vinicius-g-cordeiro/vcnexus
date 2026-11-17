@@ -120,6 +120,16 @@ final class UserController extends BaseController
         }
     }
 
+    #[Route(methods: 'QUERY',path: '/{id}')]
+    public function user(string $id) : ?Response {
+        try{
+            $user = $this->service->user($id);
+            return Response::json(data: $user, message: 'success')->send(200, [], true);
+        }catch(\Throwable $th) {
+            throw $th;
+        }
+    }
+
     #[Route(methods: 'QUERY',path: '/credentials/{uuid}')]
     public function credentials(string $uuid) : ?Response {
         try{

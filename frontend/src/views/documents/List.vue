@@ -5,11 +5,13 @@ import { useRoute, useRouter } from 'vue-router'
 import { useListing } from '@/composables/useListing'
 import { useReferencesStore } from '@/stores/references/referencesStore'
 import { useDocumentsStore } from '@/stores/documents/documentsStore'
+import { useUserStore } from '@/stores/users/userStore'
 
 const route = useRoute();
 const storageBase = import.meta.env.VITE_API_URL
 const referencesStore = useReferencesStore()
 const documentsStore = useDocumentsStore()
+const userStore = useUserStore()
 
 
 const owner_uuid = route.params.owner_uuid
@@ -43,6 +45,14 @@ function formatDate(d) {
     return d ? new Date(d).toLocaleDateString('pt-BR') + ' ' + new Date(d).toLocaleTimeString('pt-BR') : ''
 }
 
+// immediate: true replaces the need for onMounted()
+watch(
+  () => route.params.owner_uuid,
+  (newId) => {
+
+  },
+  { immediate: true }
+)
 
 function getStatus(status) {
     const statuses = {
@@ -76,8 +86,13 @@ function getStatus(status) {
     return statuses[status] || statuses[0]
 }
 
+const documentUser = ref([]);
 
 onMounted(async () => {
+    if(owner_uuid){
+        const response = await userStore.fetchUserById(owner_uuid)
+        documentUser.value = userStore.user
+    }
 })
 
 
@@ -108,11 +123,17 @@ function activate(uuid) {
         <header class="flex justify-between items-center">
             <div class="flex flex-row justify-between w-full">
                 <h1 class="font-bold text-2xl sm:text-3xl tracking-tight">
-                    <span class="text-olive-wood-400">Documents</span>
+                    <span v-if="owner_type && owner_uuid"> {{ documentUser.firstname + ' ' + documentUser.surname + ' ' + documentUser.lastname }} <p class="text-olive-wood-400">Documents</p></span>
+                    <span v-else class="text-olive-wood-400">Documents</span>
                     <p class="text-zinc-500 dark:text-zinc-400 text-sm">{{ meta.total }} total</p>
                 </h1>
                 <ul class="flex justify-between items-end">
-                    <router-link :to="{ name: 'documents.create' }" class="bg-olive-wood-500 hover:bg-olive-wood-600 px-4 py-2 rounded-md font-medium text-white text-xs transition">
+
+                    <router-link v-if="owner_type && owner_uuid" :to="{ name: 'documents.create.user', params: {owner_type: owner_type, owner_uuid: owner_uuid} }" class="bg-olive-wood-500 hover:bg-olive-wood-600 px-4 py-2 rounded-md font-medium text-white text-xs transition">
+                        <i class="bi bi-file-earmark"></i>
+                        New Document
+                    </router-link>
+                    <router-link v-else :to="{ name: 'documents.create' }" class="bg-olive-wood-500 hover:bg-olive-wood-600 px-4 py-2 rounded-md font-medium text-white text-xs transition">
                         <i class="bi bi-file-earmark"></i>
                         New Document
                     </router-link>
