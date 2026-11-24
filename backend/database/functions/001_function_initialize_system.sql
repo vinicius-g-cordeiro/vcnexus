@@ -595,7 +595,40 @@ VALUES ('List', 'View users', 1, 1, 'users.view', 1),
               1,
               'authentication.logout',
               1
-       ) ON CONFLICT DO NOTHING;
+       ),
+       (
+              'Approvals',
+              'Approvals Listing',
+              1,
+              1,
+              'approvals.view',
+              1
+       ),
+       (
+              'Approvals',
+              'Approvals New',
+              1,
+              1,
+              'approvals.create',
+              1
+       ),
+       (
+              'Approvals',
+              'Approvals Delete',
+              1,
+              1,
+              'approvals.delete',
+              1
+       ),
+       (
+              'Approvals',
+              'Approvals Edit',
+              1,
+              1,
+              'approvals.edit',
+              1
+       )
+        ON CONFLICT DO NOTHING;
 INSERT INTO menus (
               "uuid",
               active,
@@ -814,6 +847,17 @@ VALUES (
               'reports',
               0,
               ARRAY ['reports.view', 'reports.create'],
+              null
+       ),
+       (
+              uuidv7(),
+              1,
+              null,
+              'Approvals',
+              'bi-check2-all',
+              'approvals',
+              0,
+              ARRAY ['approvals.view', 'approvals.create'],
               null
        ) ON CONFLICT DO NOTHING;
 INSERT INTO menus (
@@ -1365,6 +1409,36 @@ VALUES (
               'authentication.me',
               5,
               ARRAY ['authentication.me', 'authentication.logout'],
+              null
+       ),
+       (
+              uuidv7(),
+              1,
+              (
+                     SELECT id
+                     FROM menus
+                     WHERE route = 'approvals'
+              ),
+              'Approvals',
+              'bi-check2-all',
+              'approvals.view',
+              5,
+              ARRAY ['approvals.view'],
+              null
+       ),
+       (
+              uuidv7(),
+              1,
+              (
+                     SELECT id
+                     FROM menus
+                     WHERE route = 'approvals'
+              ),
+              'New Approval',
+              'bi-check2-square',
+              'approvals.create',
+              5,
+              ARRAY ['approvals.create'],
               null
        ) ON CONFLICT DO NOTHING;
 END;

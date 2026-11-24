@@ -4,6 +4,7 @@ CREATE TABLE addresses (
     active smallint NOT NULL DEFAULT 1,
     owner_type_id bigint NOT NULL,
     owner_id bigint NOT NULL,
+    owner_uuid uuid,
     purpose varchar NOT NULL,
     address varchar(255) NOT NULL,
     zip_code varchar(15),

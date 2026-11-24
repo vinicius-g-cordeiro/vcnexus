@@ -24,6 +24,7 @@ use App\Modules\Tenant\Controllers\TenantController;
 use App\Modules\Authentication\Events\UserRegistered;
 use App\Shared\Events\Listeners\UserLoggedInListener;
 use App\Shared\Events\Listeners\UserRegisteredListener;
+use App\Modules\Approval\Controllers\ApprovalController;
 use App\Modules\Authorization\Controllers\MenuController;
 use App\Modules\Authorization\Controllers\RoleController;
 use App\Shared\Events\Listeners\TenantRegisteredListener;
@@ -63,7 +64,8 @@ final class Application
                 PermissionController::class,
                 RoleController::class,
                 ReferencesController::class,
-                DocumentsController::class
+                DocumentsController::class,
+                ApprovalController::class
             ]
         );
 

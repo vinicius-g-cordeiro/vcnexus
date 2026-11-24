@@ -13,7 +13,9 @@ declare(strict_types=1);
 namespace App\Schemas\Users;
 
 use App\Schemas\AbstractSchema;
-use App\Shared\Schema\Attributes\{Column, Comment, Nullable, ForeignKey};
+use App\Shared\Schema\Attributes\Column;
+use App\Shared\Schema\Attributes\Nullable;
+use App\Shared\Schema\Attributes\ForeignKey;
 
 #[ForeignKey(name: 'fk_user_profile_user_credentials', foreignKeys: ['user_id'], references: 'user_credentials', columns: ['id'], actionOnUpdate: true, deleteAction: 'CASCADE', deferred: true)]
 final class UserProfileSchema extends AbstractSchema
@@ -32,7 +34,6 @@ final class UserProfileSchema extends AbstractSchema
 
     #[Column(type: 'varchar', length: 100)]
     public readonly string $lastname;
-
 
     #[Column(type: 'timestamp', default: null)]
     #[Nullable(nullable: true)]

@@ -1,0 +1,196 @@
+<?php
+
+/**
+ * @brief
+ * @author Vinicius Goncalves Cordeiro <vinicordeirogo@gmail.com> <https://github.com/vinicius-g-cordeiro>
+ * @version 1.0
+ * @date 2026/09/14
+ * @copyright Copyright (c) 2026 - Vinicius Goncalves Cordeiro <vinicordeirogo@gmail.com> <https://github.com/vinicius-g-cordeiro>
+ */
+
+declare(strict_types=1);
+
+namespace App\Modules\Approval\Repositories;
+
+use App\Shared\Domain\BaseRepository;
+use App\Infrastructure\Database\Hydrator;
+use App\Modules\Approval\Models\ApprovalRequests;
+use App\Modules\Approval\DTOs\ApprovalListRequest;
+
+final class ApprovalRepository extends BaseRepository
+{
+
+    protected function table(): string
+    {
+        return 'approvals';
+    }
+
+    /**
+     * @throws \Exception
+     * @param mixed $parameters
+     * @return []|null
+     */
+    public function list(?ApprovalListRequest $parameters = null): ?array
+    {
+        $select = 'SELECT a.* ';
+        $from = ' FROM approval_requests a';
+
+        $params = [];
+
+        $where = ' WHERE 1 = 1';
+
+        if (isset($parameters->search) && $parameters->search !== '') {
+            $searchTerm = '%' . $parameters->search . '%';
+            $columns = ['a.name'];
+            $conditions = array_map(fn($col) => "public.unaccent(lower({$col})) LIKE public.unaccent(lower(?))", $columns);
+
+            $where .= ' AND (' . implode(' OR ', $conditions) . ')';
+
+            $params = [...$params, ...array_fill(0, count($columns), $searchTerm)];
+        }
+
+        if(isset($parameters->active) && $parameters->active !== '') {
+            $where .= ' AND a.active = ?';
+            $params[] = $parameters->active;
+        }
+
+        $order = ' ';
+
+        $response = $this->scopedQuery(
+            $select . $from . $where . $order,
+            $params,
+            $parameters?->paginate ?? true,
+            $parameters?->per_page ?? 15,
+            $parameters?->page ?? 1,
+            'SELECT COUNT(*)' . $from . $where
+        );
+
+        return [
+            'list' => Hydrator::hydrateMany(ApprovalRequests::class, $response['data']??$response??[]),
+            'meta' => $response['meta']??[],
+        ];
+    }
+
+    /**
+     * @throws \Exception
+     * @param mixed $parameters
+     * @return []|null
+     */
+    public function getApprovalTypeReferences(?ApprovalListRequest $parameters = null): ?array
+    {
+
+    // SELECT JSONB_AGG(
+    //         JSONB_BUILD_OBJECT(
+    //             \'id\', c.id,
+    //             \'uuid\', c.uuid,
+    //             \'label\', c.label,
+    //             \'route\', c.route,
+    //             \'icon\', c.icon,
+    //             \'permissions\', c.permissions,
+    //             \'order\', c."order",
+    //             \'tenant_id\', c.tenant_id
+    //         ) ORDER BY c."order", c.id
+    //     )
+    //     FROM menus c
+    //     WHERE c.parent_id = p.id
+    //       AND c.active = 1
+        /**
+         * select COALESCE((
+        SELECT JSONB_AGG(
+            JSONB_BUILD_OBJECT(
+                'id', c.id,
+                'uuid', c.uuid,
+                'label', c.label,
+                'route', c.route,
+                'icon', c.icon,
+                'permissions', c.permissions,
+                'order', c."order",
+                'tenant_id', c.tenant_id
+            ) ORDER BY c."order", c.id
+        )
+        FROM menus c
+        WHERE c.parent_id = p.id
+          AND c.active = 1
+    ), '[]'::jsonb) AS children
+FROM menus p
+         */
+        $select = "
+        SELECT
+            COALESCE((SELECT JSONB_AGG(
+                JSONB_BUILD_OBJECT(
+                    'id', adt.id,
+                    'uuid', adt.uuid,
+                    'active', adt.active,
+                    'code', adt.code,
+                    'label', adt.label,
+                    'description', adt.description
+                ) ORDER BY adt.id
+            ) FROM approval_decision_types adt WHERE adt.active = 1
+        ) , '[]'::jsonb) decision_types,  (
+            COALESCE((SELECT JSONB_AGG(
+                JSONB_BUILD_OBJECT(
+                    'id', at.id,
+                    'uuid', at.uuid,
+                    'active', at.active,
+                    'code', at.code,
+                    'label', at.label,
+                    'description', at.description
+                ) ORDER BY at.id ASC
+            ) FROM approval_types at WHERE at.active = 1
+        ) , '[]'::jsonb))approval_types,(
+            COALESCE((SELECT JSONB_AGG(
+                JSONB_BUILD_OBJECT(
+                    'id', ast.id,
+                    'uuid', ast.uuid,
+                    'active', ast.active,
+                    'code', ast.code,
+                    'label', ast.label,
+                    'description', ast.description
+                ) ORDER BY ast.id ASC
+            ) FROM approval_statuses ast WHERE ast.active = 1
+        ) , '[]'::jsonb))approval_statuses
+        ";
+        $from = ' ';
+
+        $params = [];
+
+        $where = ' WHERE 1 = 1';
+
+        if (isset($parameters->search) && $parameters->search !== '') {
+            $searchTerm = '%' . $parameters->search . '%';
+            $columns = ['a.name'];
+            $conditions = array_map(fn($col) => "public.unaccent(lower({$col})) LIKE public.unaccent(lower(?))", $columns);
+
+            $where .= ' AND (' . implode(' OR ', $conditions) . ')';
+
+            $params = [...$params, ...array_fill(0, count($columns), $searchTerm)];
+        }
+
+        if(isset($parameters->active) && $parameters->active !== '') {
+            $where .= ' AND a.active = ?';
+            $params[] = $parameters->active;
+        }
+
+        $order = ' ';
+
+        $response = $this->scopedQuery(
+            $select . $from . $where . $order,
+            $params,
+            $parameters?->paginate ?? true,
+            $parameters?->per_page ?? 15,
+            $parameters?->page ?? 1,
+            'SELECT COUNT(*)' . $from . $where
+        );
+
+        $res = $response['data'][0];
+        $resul=array_map(function($val) use ($res) {
+            return json_decode($val, true);
+        },$response['data'][0]);
+
+        return [
+            'list' => $resul??[],
+            'meta' => $response['meta']??[],
+        ];
+    }
+
+}

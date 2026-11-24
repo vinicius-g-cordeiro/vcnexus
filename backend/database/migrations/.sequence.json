@@ -46,5 +46,12 @@
     "ethnicities": 45,
     "legal_entity_types": 46,
     "documents": 47,
-    "document_types": 48
+    "document_types": 48,
+    "approval_workflows": 49,
+    "approval_workflow_steps": 50,
+    "approval_types": 51,
+    "approval_statuses": 52,
+    "approval_decisions": 53,
+    "approval_decision_types": 54,
+    "approval_requests": 55
 }

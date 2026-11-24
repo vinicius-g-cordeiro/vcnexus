@@ -1718,6 +1718,26 @@ VALUES (
         'Nationality associated with Zimbabwe.'
     ) ON CONFLICT DO NOTHING;
 
+INSERT INTO approval_decision_types (code, label, description)
+VALUES
+    ('approved', 'Approved', 'Request for approve granted'),
+    ('rejected', 'Rejected', 'Request for approve was denied');
+
+
+INSERT INTO approval_statuses(code, label, description)
+VALUES
+    ('approved', 'Approved', 'Request for approve granted'),
+    ('pending', 'Pending', 'Request for approve pending'),
+    ('canceled', 'Cancelled', 'Request for approve canceled'),
+    ('rejected', 'Rejected', 'Request for approve was denied');
+
+INSERT INTO approval_types (code, label, description)
+VALUES
+    ('user', 'User', 'User approval type'),
+    ('roles', 'Roles', 'Roles approval type'),
+    ('dynamic', 'Dynamic', 'Dynamic approval type');
+
+
 INSERT INTO document_types (name, label, description)
 VALUES
     -- Personal identification

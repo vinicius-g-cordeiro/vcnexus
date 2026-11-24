@@ -20,6 +20,7 @@ final class Addresses extends BaseModel
     public ?int $active;
     public int $owner_type_id;
     public int $owner_id;
+    public ?string $owner_uuid;
     public string $purpose;
     public string $address;
     public ?string $zip_code;
@@ -45,6 +46,7 @@ final class Addresses extends BaseModel
         $newObject->active = isset($data['active']) ? (int) $data['active'] : null;
         $newObject->owner_type_id = isset($data['owner_type_id']) ? (int) $data['owner_type_id'] : null;
         $newObject->owner_id = isset($data['owner_id']) ? (int) $data['owner_id'] : null;
+        $newObject->owner_uuid = isset($data['owner_uuid']) ? $data['owner_uuid'] : null;
         $newObject->purpose = isset($data['purpose']) ? $data['purpose'] : null;
         $newObject->address = isset($data['address']) ? $data['address'] : null;
         $newObject->zip_code = isset($data['zip_code']) ? $data['zip_code'] : null;

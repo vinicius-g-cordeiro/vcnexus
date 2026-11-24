@@ -13,7 +13,9 @@ declare(strict_types=1);
 namespace App\Schemas\Users;
 
 use App\Schemas\AbstractSchema;
-use App\Shared\Schema\Attributes\{Column, Nullable, ForeignKey};
+use App\Shared\Schema\Attributes\Column;
+use App\Shared\Schema\Attributes\Nullable;
+use App\Shared\Schema\Attributes\ForeignKey;
 
 #[ForeignKey(name: 'fk_user_education_user_credentials', foreignKeys: ['user_id'], references: 'user_credentials', columns: ['id'], actionOnUpdate: true, deleteAction: 'CASCADE', deferred: true)]
 #[ForeignKey(name: 'fk_user_education_educational_level', foreignKeys: ['educational_level_id'], references: 'educational_levels', columns: ['id'], actionOnUpdate: false, deleteAction: 'SET NULL', deferred: true)]
@@ -33,7 +35,7 @@ final class UserEducationSchema extends AbstractSchema
     #[Column(type: 'bigint')]
     #[Nullable]
     public readonly ?int $educational_type_id;
-    
+
     #[Column(type: 'bigint')]
     public readonly ?int $completion_status_id;
 

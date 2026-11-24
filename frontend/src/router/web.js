@@ -209,6 +209,22 @@ const routes = [
             }
           }
         ]
+      },
+      {
+        path: "approvals",
+        name: "approvals",
+        children: [
+          {
+            path: '/',
+            name: 'approvals.view',
+            component: () => import("@/views/approvals/List.vue"),
+            meta: {
+              breadcrumbs: [],
+              actions: [],
+              title: "List Approvals"
+            }
+          }
+        ]
       }
     ],
   },

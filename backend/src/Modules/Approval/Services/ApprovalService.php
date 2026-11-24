@@ -10,14 +10,15 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Approvals\Services;
+namespace App\Modules\Approval\Services;
 
 use ADOConnection;
 use App\Shared\Http\Request;
 use App\Shared\Http\Session;
 use App\Shared\Domain\BaseService;
 use App\Shared\Domain\QueryObjectInterface;
-use App\Modules\Approvals\Repositories\ApprovalRepository;
+use App\Modules\Approval\DTOs\ApprovalRequest;
+use App\Modules\Approval\Repositories\ApprovalRepository;
 
 final class ApprovalService extends BaseService
 {
@@ -28,7 +29,21 @@ final class ApprovalService extends BaseService
     }
 
     public function list(?QueryObjectInterface $queryObject = null) : ?array {
-        return [];
+        $approvalRequests = $this->repository->list($queryObject);
+        return $approvalRequests;
     }
 
+    public function getApprovalTypeReferences(?QueryObjectInterface $queryObject = null) : ?array {
+        $approvalTypeReferences = $this->repository->getApprovalTypeReferences($queryObject);
+        return $approvalTypeReferences;
+    }
+
+    public function create(?ApprovalRequest $context) : ?array{
+
+        $approvalRequest = $this->transactional(function () use ($context) {
+            dd($context);
+        });
+
+        return $approvalRequest;
+    }
 }

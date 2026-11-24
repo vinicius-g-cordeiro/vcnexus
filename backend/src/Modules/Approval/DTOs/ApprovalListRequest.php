@@ -10,7 +10,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Approvals\DTOs;
+namespace App\Modules\Approval\DTOs;
 
 use App\Shared\Domain\DataTransferObjectInterface;
 

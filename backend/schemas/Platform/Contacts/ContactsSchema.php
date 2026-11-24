@@ -13,7 +13,10 @@ declare(strict_types=1);
 namespace App\Schemas\Platform\Contacts;
 
 use App\Schemas\AbstractSchema;
-use App\Shared\Schema\Attributes\{Column, Comment, Nullable, ForeignKey};
+use App\Shared\Schema\Attributes\Column;
+use App\Shared\Schema\Attributes\Comment;
+use App\Shared\Schema\Attributes\Nullable;
+use App\Shared\Schema\Attributes\ForeignKey;
 
 #[ForeignKey(name: 'fk_contacts_ownable_types', foreignKeys: ['owner_type_id'], references: 'ownable_types', columns: ['id'], actionOnUpdate: true, deleteAction: 'CASCADE', deferred: true)]
 #[ForeignKey(name: 'fk_contacts_contact_category', foreignKeys: ['category_id'], references: 'contact_categories', columns: ['id'], actionOnUpdate: true, deleteAction: 'SET NULL', deferred: true)]
@@ -27,6 +30,10 @@ final class ContactsSchema extends AbstractSchema
 
     #[Column(type: 'bigint')]
     public readonly int $owner_id;
+
+    #[Column(type: 'uuid')]
+    #[Nullable(nullable: true)]
+    public readonly ?string $owner_uuid;
 
     #[Column(type: 'smallint')]
     #[Comment(comment: 'eg: 1: Email, 2: Phone, 3: Website, ... see contact_types table')]

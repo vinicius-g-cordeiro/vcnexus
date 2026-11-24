@@ -1,0 +1,2 @@
+
+ALTER TABLE "approval_workflow_steps" ADD CONSTRAINT "fk_approvals_workflows_steps_type"  FOREIGN KEY ("approver_type_id") REFERENCES "approval_types" ("id") ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED ;

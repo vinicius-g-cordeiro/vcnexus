@@ -10,7 +10,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Approvals\Controllers;
+namespace App\Modules\Approval\Controllers;
 
 use App\Shared\Http\Request;
 use App\Shared\Http\Session;
@@ -18,10 +18,11 @@ use App\Shared\Http\Response;
 use App\Shared\Http\DTOValidator;
 use App\Shared\Http\Attributes\Route;
 use App\Shared\Http\Attributes\Middleware;
+use App\Modules\Approval\DTOs\ApprovalRequest;
 use App\Shared\Http\Middleware\AuthMiddleware;
 use App\Shared\Http\Controllers\BaseController;
+use App\Modules\Approval\Services\ApprovalService;
 use App\Shared\Http\Middleware\ErrorLogMiddleware;
-use App\Modules\Approvals\Services\ApprovalService;
 use App\Shared\Http\Middleware\TenantResolverMiddleware;
 
 #[Middleware(ErrorLogMiddleware::class)]
@@ -39,6 +40,28 @@ final class ApprovalController extends BaseController
         try{
             $approvals = $this->service->list();
             return Response::json(data: $approvals, message: 'success')->send(200, [], true);
+        }catch(\Throwable $th){
+            throw $th;
+        }
+    }
+
+    #[Route(methods:['PUT','POST'], path: '/')]
+    public function create(): ?Response{
+        try{
+            $dto = ApprovalRequest::fromArray((array)$this->request->params());
+            $approvalCreated = $this->service->create($dto);
+            return Response::json(data: $approvalCreated, message: 'success')->send(201, [], true);
+        }catch(\Throwable $th)
+        {
+            throw $th;
+        }
+    }
+
+    #[Route(methods:['GET', 'QUERY'], path: '/references')]
+    public function getApprovalTypeReferences(): ?Response {
+        try{
+            $approvalReferences = $this->service->getApprovalTypeReferences();
+            return Response::json(data: $approvalReferences, message: 'success')->send(200, [], true);
         }catch(\Throwable $th){
             throw $th;
         }

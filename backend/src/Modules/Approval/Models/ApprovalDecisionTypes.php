@@ -1,0 +1,42 @@
+<?php
+/**
+ * GENERATED from App\Schemas\Approval\ApprovalDecisionTypesSchema — do not edit directly. Edit the schema and recompile.
+ * @brief
+ * @author Vinicius Goncalves Cordeiro <vinicordeirogo@gmail.com> <https://github.com/vinicius-g-cordeiro>
+ * @version 1.0.0
+ * @copyright Copyright (c) 2026 - Vinicius Goncalves Cordeiro <vinicordeirogo@gmail.com> <https://github.com/vinicius-g-cordeiro>
+ */
+
+declare(strict_types=1);
+
+namespace App\Modules\Approval\Models;
+
+use App\Shared\Schema\BaseModel;
+
+final class ApprovalDecisionTypes extends BaseModel
+{
+    public ?int $id;
+    public ?string $uuid;
+    public ?int $active;
+    public string $code;
+    public string $label;
+    public string $description;
+    public function __construct() {}
+
+    public function toArray(): array
+    {
+        return get_object_vars($this);
+    }
+
+    public static function fromArray(array $data): self
+    {
+        $newObject = new static();
+        $newObject->id = isset($data['id']) ? (int) $data['id'] : null;
+        $newObject->uuid = isset($data['uuid']) ? $data['uuid'] : null;
+        $newObject->active = isset($data['active']) ? (int) $data['active'] : null;
+        $newObject->code = isset($data['code']) ? $data['code'] : null;
+        $newObject->label = isset($data['label']) ? $data['label'] : null;
+        $newObject->description = isset($data['description']) ? $data['description'] : null;
+        return $newObject;
+    }
+}

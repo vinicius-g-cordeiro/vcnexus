@@ -13,7 +13,10 @@ declare(strict_types=1);
 namespace App\Schemas\Platform\Addresses;
 
 use App\Schemas\AbstractSchema;
-use App\Shared\Schema\Attributes\{Column, Comment, Nullable, ForeignKey};
+use App\Shared\Schema\Attributes\Column;
+use App\Shared\Schema\Attributes\Comment;
+use App\Shared\Schema\Attributes\Nullable;
+use App\Shared\Schema\Attributes\ForeignKey;
 
 #[ForeignKey(name: 'fk_addresses_ownable_types', foreignKeys: ['owner_type_id'], references: 'ownable_types', columns: ['id'], actionOnUpdate: true, deleteAction: 'CASCADE', deferred: true)]
 final class AddressesSchema extends AbstractSchema
@@ -25,6 +28,10 @@ final class AddressesSchema extends AbstractSchema
 
     #[Column(type: 'bigint')]
     public readonly int $owner_id;
+
+    #[Column(type: 'uuid')]
+    #[Nullable]
+    public readonly ?string $owner_uuid;
 
     #[Column(type: 'varchar')]
     #[Comment(comment: 'eg: Home, Work, etc..')]

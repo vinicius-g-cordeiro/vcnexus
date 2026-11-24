@@ -20,6 +20,7 @@ final class Contacts extends BaseModel
     public ?int $active;
     public int $owner_type_id;
     public int $owner_id;
+    public ?string $owner_uuid;
     public int $type_id;
     public string $value;
     public string $label;
@@ -41,6 +42,7 @@ final class Contacts extends BaseModel
         $newObject->active = isset($data['active']) ? (int) $data['active'] : null;
         $newObject->owner_type_id = isset($data['owner_type_id']) ? (int) $data['owner_type_id'] : null;
         $newObject->owner_id = isset($data['owner_id']) ? (int) $data['owner_id'] : null;
+        $newObject->owner_uuid = isset($data['owner_uuid']) ? $data['owner_uuid'] : null;
         $newObject->type_id = isset($data['type_id']) ? (int) $data['type_id'] : null;
         $newObject->value = isset($data['value']) ? $data['value'] : null;
         $newObject->label = isset($data['label']) ? $data['label'] : null;

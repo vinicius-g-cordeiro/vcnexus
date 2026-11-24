@@ -4,6 +4,7 @@ CREATE TABLE contacts (
     active smallint NOT NULL DEFAULT 1,
     owner_type_id bigint NOT NULL,
     owner_id bigint NOT NULL,
+    owner_uuid uuid,
     type_id smallint NOT NULL,
     value varchar(100) NOT NULL,
     label varchar(100) NOT NULL,
