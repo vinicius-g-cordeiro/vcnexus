@@ -36,7 +36,9 @@ final class DocumentListResponse implements QueryObjectInterface {
         public ?int $deleted_by,
         public ?string $deleted_reason,
         public ?string $type_name,
-        public ?string $type_label
+        public ?string $type_label,
+        public ?bool $needs_approval,
+        public ?string $approval_status,
     ) {
     }
 
@@ -66,6 +68,8 @@ final class DocumentListResponse implements QueryObjectInterface {
             deleted_reason: $data['deleted_reason'] ?? null,
             type_name: $data['type_name'] ?? null,
             type_label: $data['type_label'] ?? null,
+            needs_approval: $data['needs_approval'] ?? null,
+            approval_status: $data['approval_status'] ?? null
         );
     }
 }

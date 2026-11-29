@@ -96,13 +96,15 @@
 
                 <!-- Database-driven type -->
                 <div class="flex flex-col gap-1">
+                    <Select v-model="item.needsApproval" label="Needs Approval" id="needsApproval" placeholder="" :required="true" @change="setNeedsApproval(item.id, $event.target.value)" :options="[{value: '', label: ''}, {value: false, label: 'No'}, { value: true, label: 'Yes'}]" />
+
                     <Input v-model="item.label" label="Label" name="label" id="label" placeholder="Enter a label for the file" :required="true" />
 
                     <Input v-model="item.tags" label="Tags" name="tags" id="tags" placeholder="Enter tags separated by commas" :required="false" />
 
                     <Select v-model="item.type_id" label="Document Type" name="documentType" id="documentType" :options="documentTypes" @change="setType(item.id, $event.target.value)" placeholder="Select type of document" />
 
-                    <Select v-model="item.owner_type_id" label="Owner Type" name="ownerType" id="ownerType" :options="ownerTypes"  placeholder="Select the owner type for this document" />
+                    <Select v-model="item.owner_type_id" label="Owner Type" name="ownerType" id="ownerType" :options="ownerTypes" @change="setOwnerTypeId(item.id, $event.target.value)" placeholder="Select the owner type for this document" />
 
                 </div>
             </div>
@@ -198,7 +200,7 @@ function iconFor(kind) {
     return icons[kind] ?? icons.file
 }
 
-function createItem(file, type_id = '', label = '', tags = '', owner_type_id = '') {
+function createItem(file, type_id = '', label = '', tags = '', owner_type_id = '', needsApproval = false) {
     return {
         id: ++nextId,
         file,
@@ -208,6 +210,7 @@ function createItem(file, type_id = '', label = '', tags = '', owner_type_id = '
         owner_type_id: owner_type_id == null ? '' : String(owner_type_id),
         kind: kindOf(file),
         preview: URL.createObjectURL(file),
+        needsApproval: needsApproval == null ? '' : Boolean(false),
     }
 }
 
@@ -264,6 +267,20 @@ function setType(id, type_id) {
     emitFiles()
 }
 
+function setNeedsApproval(id, needsApproval){
+    const item = files.value.find(file => file.id === id)
+    if(!item) return
+    item.needsApproval = needsApproval
+    emitFiles()
+}
+
+function setOwnerTypeId(id, owner_type_id){
+    const item = files.value.find(file => file.id === id)
+    if(!item) return
+    item.owner_type_id = owner_type_id
+    emitFiles()
+}
+
 function removeFile(id) {
     const index = files.value.findIndex(file => file.id === id)
     if (index === -1) return
@@ -288,6 +305,7 @@ function emitFiles() {
         label: item.label,
         tags: item.tags,
         owner_type_id: item.owner_type_id,
+        needsApproval: item.needsApproval,
     })))
 }
 
@@ -321,7 +339,7 @@ watch(
         files.value = incoming
             .filter(entry => entry?.file instanceof File)
             .slice(0, props.maxFiles)
-            .map(entry => createItem(entry.file, entry.type_id, entry.label, entry.tags, entry.owner_type_id))
+            .map(entry => createItem(entry.file, entry.type_id, entry.label, entry.tags, entry.owner_type_id, entry.needsApproval))
     },
     { immediate: true },
 )

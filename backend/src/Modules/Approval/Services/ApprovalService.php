@@ -16,6 +16,7 @@ use ADOConnection;
 use App\Shared\Http\Request;
 use App\Shared\Http\Session;
 use App\Shared\Domain\BaseService;
+use App\Shared\Domain\DTOs\StoreResponse;
 use App\Shared\Domain\QueryObjectInterface;
 use App\Modules\Approval\DTOs\ApprovalRequest;
 use App\Modules\Approval\Repositories\ApprovalRepository;
@@ -38,10 +39,15 @@ final class ApprovalService extends BaseService
         return $approvalTypeReferences;
     }
 
-    public function create(?ApprovalRequest $context) : ?array{
+    public function getApprovalWorkflows(): ?array {
+        $approvalWorkflows = $this->repository->getApprovalWorkflows();
+        return $approvalWorkflows;
+    }
+
+    public function create(?ApprovalRequest $context) : ?StoreResponse{
 
         $approvalRequest = $this->transactional(function () use ($context) {
-            dd($context);
+            return $this->repository->store($context);
         });
 
         return $approvalRequest;

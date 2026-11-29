@@ -15,6 +15,8 @@ namespace App\Modules\Documents\Services;
 use ADOConnection;
 use App\Shared\Helpers\Files;
 use App\Shared\Domain\BaseService;
+use App\Modules\Approval\DTOs\ApprovalRequest;
+use App\Modules\Approval\Services\ApprovalService;
 use App\Modules\Documents\DTOs\DocumentListRequest;
 use App\Modules\Documents\DTOs\DocumentStoreContext;
 use App\Modules\Documents\Repositories\DocumentsRepository;
@@ -25,7 +27,7 @@ final class DocumentsService extends BaseService
     private const DOCUMENTS_UPLOAD_PATH = '/var/www/storage/upload/documents/';
     private const DOCUMENTS_STORAGE_PATH = '/storage/upload/documents/';
 
-    public function __construct(ADOConnection $db, ?string $tenant_id, ?string $user_id, ?array $roles, private DocumentsRepository $documentsRepository) {
+    public function __construct(ADOConnection $db, ?string $tenant_id, ?string $user_id, ?array $roles, private DocumentsRepository $documentsRepository, private ApprovalService $approvalService) {
         parent::__construct($db, $tenant_id, $user_id, $roles);
     }
 
@@ -69,6 +71,21 @@ final class DocumentsService extends BaseService
                 }
 
                 $savedFiles[] = $storedFile;
+
+                /// @todo based on the type of file, send it for approval, based on the workflow. for example: medical certificates, and such. should be approved by the medical department
+
+
+                if($context->post['documents'][$key]['needsApproval'] === true){
+                    $createdApprovalRequest = $this->approvalService->create(ApprovalRequest::fromArray((array)object(
+                        step: 1,
+                        owner_id: $storedFile->id,
+                        requested_by: $this->user_id ?? null,
+                        owner_uuid: $context->post['owner_uuid'] ?? '',
+                        owner_type_id: $documentDatabaseStoreContext->owner_type_id ?? '',
+                        tenant_id: $this->tenant_id ?? (isset($context->post['tenant_id']) ? $context->post['tenant_id'] : null),
+                        workflow_id: 6 /// @note this is where  based on the type of document the workflow should be checked against
+                    )));
+                }
 
                 return $savedFile;
             });

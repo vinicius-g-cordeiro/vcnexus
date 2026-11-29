@@ -627,6 +627,38 @@ VALUES ('List', 'View users', 1, 1, 'users.view', 1),
               1,
               'approvals.edit',
               1
+       ),
+       (
+              'Approvals',
+              'List Approvals Workflow',
+              1,
+              1,
+              'approvals.workflow.view',
+              1
+       ),
+       (
+              'Approvals',
+              'New Approvals Workflow',
+              1,
+              1,
+              'approvals.workflow.create',
+              1
+       ),
+       (
+              'Approvals',
+              'Delete Approvals Workflow',
+              1,
+              1,
+              'approvals.workflow.delete',
+              1
+       ),
+       (
+              'Approvals',
+              'Edit Approvals Workflow',
+              1,
+              1,
+              'approvals.workflow.edit',
+              1
        )
         ON CONFLICT DO NOTHING;
 INSERT INTO menus (
@@ -1419,8 +1451,8 @@ VALUES (
                      FROM menus
                      WHERE route = 'approvals'
               ),
-              'Approvals',
-              'bi-check2-all',
+              'List',
+              'bi-ui-checks',
               'approvals.view',
               5,
               ARRAY ['approvals.view'],
@@ -1440,7 +1472,38 @@ VALUES (
               5,
               ARRAY ['approvals.create'],
               null
-       ) ON CONFLICT DO NOTHING;
+       ),
+       (
+              uuidv7(),
+              1,
+              (
+                     SELECT id
+                     FROM menus
+                     WHERE route = 'approvals'
+              ),
+              'List Approval Workflows',
+              'bi-diagram-3',
+              'approvals.workflow.view',
+              5,
+              ARRAY ['approvals.workflow.view'],
+              null
+       ),
+       (
+              uuidv7(),
+              1,
+              (
+                     SELECT id
+                     FROM menus
+                     WHERE route = 'approvals'
+              ),
+              'New Approval Workflow',
+              'bi-diagram-3-fill',
+              'approvals.workflow.create',
+              5,
+              ARRAY ['approvals.workflow.create'],
+              null
+       )
+       ON CONFLICT DO NOTHING;
 END;
 $$;
 SELECT * FROM initialize_system ();

@@ -21,6 +21,19 @@ export const useTenantStore = defineStore("tenants", {
   }),
 
   actions: {
+    async fetchCurrentTenant() {
+      this.loading = true;
+      this.error = null;
+      try {
+        const response = await tenantsService.fetchCurrentTenant();
+        this.tenantId = response.data.tenant_id;
+        return true;
+      } catch (e) {
+        this.error = e.message;
+      } finally {
+        this.loading = false;
+      }
+    },
     async fetchTenants() {
       this.loading = true;
       this.error = null;

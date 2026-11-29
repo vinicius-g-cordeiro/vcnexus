@@ -16,7 +16,7 @@ use App\Shared\Domain\QueryObjectInterface;
 
 final class DocumentListRequest implements QueryObjectInterface {
 
-    public function __construct(public ?string $search, public ?int $docNumber, public ?int $active, public ?string $created_at,  public ?bool $paginate = true) {
+    public function __construct(public ?string $search, public ?int $docNumber, public ?int $active, public ?string $created_at,  public ?bool $paginate = true, public ?string $approval_status) {
     }
 
     public function toArray(): array {
@@ -29,6 +29,9 @@ final class DocumentListRequest implements QueryObjectInterface {
             docNumber: isset($data['docNumber']) ? (int)$data['docNumber'] : null,
             active: isset($data['active']) ? (int) $data['active'] : null,
             created_at: $data['created_at'] ?? null,
-            paginate: isset($data['paginate']) ? (bool)$data['paginate'] : true);
+            paginate: isset($data['paginate']) ? (bool)$data['paginate'] : true,
+            approval_status: $data['approval_status'] ?? null
+            );
+
     }
 }

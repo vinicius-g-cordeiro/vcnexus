@@ -21,7 +21,7 @@ abstract class BaseService
     public function __construct(protected ADOConnection $db, protected ?string $tenant_id = null, protected ?string $user_id = null, protected ?array $roles = null ) {}
 
     /**
-     * 
+     *
      * @param callable $operation
      * @throws \Exception
      * @return mixed
@@ -36,7 +36,7 @@ abstract class BaseService
                 $this->db->CompleteTrans();
                 throw new TransactionFailedException($this->db->ErrorMsg());
             }
-            
+
         }catch(\Throwable $th){
             $this->db->FailTrans();
             $this->db->CompleteTrans();
@@ -47,5 +47,9 @@ abstract class BaseService
 
         return $result;
     }
-    
+
+    public function getTenantId() : ?int{
+        return isset($this->tenant_id) ? (int)$this->tenant_id : null;
+    }
+
 }

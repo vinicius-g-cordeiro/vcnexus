@@ -40,6 +40,10 @@ const tenantService = {
     async activate(uuid) {
         const response = await api.put(`/tenants/activate/${uuid}`, { withCredentials: true })
         return response.data
+    },
+    async fetchCurrentTenant() {
+      const response = await api.get(`/tenants/current/`, { withCredentials: true })
+      return response.data
     }
 };
 

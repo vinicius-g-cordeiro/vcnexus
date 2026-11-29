@@ -11,13 +11,14 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Database;
 
-use App\Shared\Http\Response;
 use App\Shared\Helpers\Utils;
+use App\Shared\Http\Response;
 use App\Shared\Schema\BaseModel;
+use App\Shared\Schema\Attributes\Nullable;
 
 final class Hydrator
 {
-    /** @var array<class-string, list<array{name: string, column: string, type: ?string, nullable: bool, builtin: bool, hasDefault: bool}>> */
+    /** @var array<class-string, list<array{name: string, column: string, type: ?string, Nullable: bool, builtin: bool, hasDefault: bool}>> */
     private static array $cache = [];
 
     /**
@@ -125,7 +126,7 @@ final class Hydrator
         return in_array($v, ['t', 'true', '1', 1, 'y', 'yes'], true);
     }
 
-    /** @return list<array{name: string, column: string, type: ?string, nullable: bool, builtin: bool, hasDefault: bool}> */
+    /** @return list<array{name: string, column: string, type: ?string, Nullable: bool, builtin: bool, hasDefault: bool}> */
     private static function params(string $class): array
     {
         if (isset(self::$cache[$class])) {

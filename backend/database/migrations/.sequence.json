@@ -53,5 +53,7 @@
     "approval_statuses": 52,
     "approval_decisions": 53,
     "approval_decision_types": 54,
-    "approval_requests": 55
+    "approval_requests": 55,
+    "organization_unit_members": 56,
+    "organization_units": 57
 }

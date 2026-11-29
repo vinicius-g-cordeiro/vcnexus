@@ -15,7 +15,8 @@ export const useApprovalsStore = defineStore("approvals", {
     error: null,
     message: null,
     approvals: [],
-    references: []
+    references: [],
+    approvalWorkflows: [],
   }),
   actions: {
     async fetchAllApprovals(params) {
@@ -31,7 +32,7 @@ export const useApprovalsStore = defineStore("approvals", {
         this.loading = false;
       }
     },
-    async createApproval(form)
+    async createApprovalRequest(form)
     {
       this.loading = true
       this.error = null
@@ -69,6 +70,19 @@ export const useApprovalsStore = defineStore("approvals", {
         this.error = error.message;
       } finally {
         this.loading = false;
+      }
+    },
+    async fetchApprovalWorkflows() {
+      this.error = null
+      this.loading = true
+      try{
+        const response = await approvalsService.fetchApprovalWorkflows()
+        this.approvalWorkflows = response.data.list
+        return true
+      }catch(error){
+        this.error = error.message
+      }finally{
+        this.loading = false
       }
     }
   },

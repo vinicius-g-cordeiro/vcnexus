@@ -10,21 +10,23 @@
 
 declare(strict_types=1);
 
-
 namespace App\Shared\Domain;
 
-use App\Infrastructure\Database\RLS\{RoleContext, TenantContext, UserContext};
-use App\Shared\Domain\DTOs\{StoreResponse, UpdateResponse};
 use ADORecordSet;
-use App\Shared\Domain\Exceptions\TransactionFailedException;
+use ADOConnection;
 use App\Shared\Helpers\Utils;
-
+use App\Shared\Domain\DTOs\StoreResponse;
+use App\Shared\Domain\DTOs\UpdateResponse;
+use App\Infrastructure\Database\RLS\RoleContext;
+use App\Infrastructure\Database\RLS\UserContext;
+use App\Infrastructure\Database\RLS\TenantContext;
+use App\Shared\Domain\Exceptions\TransactionFailedException;
 
 abstract class BaseRepository
 {
 
     public function __construct(
-        protected \ADOConnection $db,
+        protected ADOConnection $db,
         protected string $tenant_id,
         protected ?string $user_id = null,
         protected ?array $roles = null,
@@ -54,18 +56,17 @@ abstract class BaseRepository
 
     public function checkContext(): array
     {
-        $result = $this->db->GetRow("SELECT 
+        $result = $this->db->GetRow("SELECT
             -- Local/Active session values (returns NULL if not set)
             current_setting('app.tenant_id', true) AS local_tenant_id,
             current_setting('app.user_id', true) AS local_user_id,
             current_setting('app.roles', true) AS local_roles,
-            
+
             -- Global/Database persistent defaults (ignores session SET overrides)
             (SELECT boot_val FROM pg_settings WHERE name = 'app.tenant_id') AS global_tenant_id,
             (SELECT boot_val FROM pg_settings WHERE name = 'app.user_id') AS global_user_id,
             (SELECT boot_val FROM pg_settings WHERE name = 'app.roles') AS global_roles;
         ");
-
 
         return $result;
     }
@@ -75,6 +76,25 @@ abstract class BaseRepository
         $table = $table ?? $this->table();
         $row = [];
         $this->applyContext($this->user_id, $this->tenant_id, $this->roles);
+
+        $checkCreatedAt = <<<SQL
+            SELECT EXISTS(
+                SELECT TRUE
+                FROM information_schema.columns
+                WHERE table_name=? and (column_name='created_at' or column_name='created_by')
+            )
+        SQL;
+
+        $sqlCheck = $this->db->GetRow($checkCreatedAt, [$table]);
+
+        if($sqlCheck == 't'){
+            $created_at = date('Y-m-dT:H:i:sZ', time());
+            $created_by = $this->user_id;
+
+            $data->{'created_at'} = $created_at;
+            $data->{'created_by'} = $created_by;
+        }
+
         foreach ($data->toArray() as $key => $value) {
             if ($key === 'id' || $key === 'password_confirmation' || $value === null) {
                 continue; // skip: let DB defaults / serial handle it
@@ -114,8 +134,6 @@ abstract class BaseRepository
         return new StoreResponse((int) $row['id'], $row['uuid'] ?? null, (int) $this->tenant_id);
     }
 
-
-
     public function update(DataTransferObjectInterface|ModelInterface $data, ?array $returning = ['id', 'uuid'], ?string $table = null): UpdateResponse|false|null
     {
         $table = $table ?? $this->table();
@@ -140,15 +158,12 @@ abstract class BaseRepository
 
         $columns = implode(', ', array_map(fn(string $key) => "$key = ?", array_keys($row)));
 
-
         $returning = implode(', ', $returning);
-
 
         $result = $this->db->Execute(
             "UPDATE $table SET $columns WHERE uuid = ? RETURNING $returning",
             array_merge(array_values($row), [$data->uuid])
         );
-
 
         if ($result === false) {
             return false;
@@ -342,7 +357,6 @@ abstract class BaseRepository
         return $results;
     }
 
-
     private function getArrayColumnsFromRecordSet(ADORecordSet $recordSet): array
     {
         $arrayColumns = [];
@@ -369,6 +383,5 @@ abstract class BaseRepository
     {
         $this->tenant_id = $tenant_id;
     }
-
 
 }

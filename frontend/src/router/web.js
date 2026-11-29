@@ -127,7 +127,7 @@ const routes = [
             },
           },
           {
-            path: '/new',
+            path: 'new',
             name: "tenants.create",
             component: () => import("@/views/tenants/New.vue"),
             meta: {
@@ -165,7 +165,7 @@ const routes = [
         ]
       },
       {
-        path: 'documents',
+        path: 'documents/',
         name: 'documents',
         children: [
           {
@@ -179,7 +179,7 @@ const routes = [
             }
           },
           {
-            path: '/new/',
+            path: 'new',
             name: 'documents.create',
             component: () => import('@/views/documents/New.vue'),
             meta: {
@@ -211,7 +211,7 @@ const routes = [
         ]
       },
       {
-        path: "approvals",
+        path: "approvals/",
         name: "approvals",
         children: [
           {
@@ -222,6 +222,16 @@ const routes = [
               breadcrumbs: [],
               actions: [],
               title: "List Approvals"
+            }
+          },
+          {
+            path: "new",
+            name: 'approvals.create',
+            component: () => import('@/views/approvals/New.vue'),
+            meta: {
+              breadcrumbs: [],
+              actions: [],
+              title: 'New Approval Request'
             }
           }
         ]

@@ -21,11 +21,14 @@ final class ApprovalRequests extends BaseModel
     public int $workflow_id;
     public int $owner_type_id;
     public int $owner_id;
-    public string $owner_uuid;
+    public ?string $owner_uuid;
     public int $requested_by;
-    public int $current_step;
+    public ?int $current_step;
     public int $status_id;
-    public string $resolved_at;
+    public ?string $resolved_at;
+    public ?string $created_at;
+    public ?string $updated_at;
+    public ?string $deleted_at;
     public ?int $created_by;
     public ?int $updated_by;
     public ?int $tenant_id;
@@ -50,6 +53,9 @@ final class ApprovalRequests extends BaseModel
         $newObject->current_step = isset($data['current_step']) ? (int) $data['current_step'] : null;
         $newObject->status_id = isset($data['status_id']) ? (int) $data['status_id'] : null;
         $newObject->resolved_at = isset($data['resolved_at']) ? $data['resolved_at'] : null;
+        $newObject->created_at = isset($data['created_at']) ? $data['created_at'] : null;
+        $newObject->updated_at = isset($data['updated_at']) ? $data['updated_at'] : null;
+        $newObject->deleted_at = isset($data['deleted_at']) ? $data['deleted_at'] : null;
         $newObject->created_by = isset($data['created_by']) ? (int) $data['created_by'] : null;
         $newObject->updated_by = isset($data['updated_by']) ? (int) $data['updated_by'] : null;
         $newObject->tenant_id = isset($data['tenant_id']) ? (int) $data['tenant_id'] : null;

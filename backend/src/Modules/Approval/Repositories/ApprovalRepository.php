@@ -14,15 +14,16 @@ namespace App\Modules\Approval\Repositories;
 
 use App\Shared\Domain\BaseRepository;
 use App\Infrastructure\Database\Hydrator;
-use App\Modules\Approval\Models\ApprovalRequests;
 use App\Modules\Approval\DTOs\ApprovalListRequest;
+use App\Modules\Approval\Models\ApprovalWorkflows;
+use App\Modules\Approval\DTOs\ApprovalListResponse;
 
 final class ApprovalRepository extends BaseRepository
 {
 
     protected function table(): string
     {
-        return 'approvals';
+        return 'approval_requests';
     }
 
     /**
@@ -32,8 +33,13 @@ final class ApprovalRepository extends BaseRepository
      */
     public function list(?ApprovalListRequest $parameters = null): ?array
     {
-        $select = 'SELECT a.* ';
-        $from = ' FROM approval_requests a';
+        $select = 'SELECT a.*, aw.name as workflow_name, ot.label as owner_type, aps.label as status,
+                    concat((select concat(up.firstname , \' \', up.lastname) from user_profile up where up.user_id = uc.id),  \' (\', uc.username, \')\') as requested_by';
+        $from = ' FROM approval_requests a
+                    inner join approval_workflows aw on a.workflow_id = aw.id
+                    inner join ownable_types ot on ot.id = a.owner_type_id
+                    inner join approval_statuses aps on aps.id = a.status_id
+                    inner join user_credentials uc on uc.id = a.requested_by';
 
         $params = [];
 
@@ -66,7 +72,32 @@ final class ApprovalRepository extends BaseRepository
         );
 
         return [
-            'list' => Hydrator::hydrateMany(ApprovalRequests::class, $response['data']??$response??[]),
+            'list' => Hydrator::hydrateMany(ApprovalListResponse::class, $response['data']??$response??[]),
+            'meta' => $response['meta']??[],
+        ];
+    }
+
+    public function getApprovalWorkflows(): ?array {
+        $select = 'SELECT aw.* ';
+        $from = ' FROM approval_workflows aw';
+
+        $params = [];
+
+        $where = ' WHERE 1 = 1';
+
+        $order = ' ';
+
+        $response = $this->scopedQuery(
+            $select . $from . $where . $order,
+            $params,
+            $parameters?->paginate ?? true,
+            $parameters?->per_page ?? 15,
+            $parameters?->page ?? 1,
+            'SELECT COUNT(*)' . $from . $where
+        );
+
+        return [
+            'list' => Hydrator::hydrateMany(ApprovalWorkflows::class, $response['data']??$response??[]),
             'meta' => $response['meta']??[],
         ];
     }
@@ -78,42 +109,6 @@ final class ApprovalRepository extends BaseRepository
      */
     public function getApprovalTypeReferences(?ApprovalListRequest $parameters = null): ?array
     {
-
-    // SELECT JSONB_AGG(
-    //         JSONB_BUILD_OBJECT(
-    //             \'id\', c.id,
-    //             \'uuid\', c.uuid,
-    //             \'label\', c.label,
-    //             \'route\', c.route,
-    //             \'icon\', c.icon,
-    //             \'permissions\', c.permissions,
-    //             \'order\', c."order",
-    //             \'tenant_id\', c.tenant_id
-    //         ) ORDER BY c."order", c.id
-    //     )
-    //     FROM menus c
-    //     WHERE c.parent_id = p.id
-    //       AND c.active = 1
-        /**
-         * select COALESCE((
-        SELECT JSONB_AGG(
-            JSONB_BUILD_OBJECT(
-                'id', c.id,
-                'uuid', c.uuid,
-                'label', c.label,
-                'route', c.route,
-                'icon', c.icon,
-                'permissions', c.permissions,
-                'order', c."order",
-                'tenant_id', c.tenant_id
-            ) ORDER BY c."order", c.id
-        )
-        FROM menus c
-        WHERE c.parent_id = p.id
-          AND c.active = 1
-    ), '[]'::jsonb) AS children
-FROM menus p
-         */
         $select = "
         SELECT
             COALESCE((SELECT JSONB_AGG(

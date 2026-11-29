@@ -82,7 +82,8 @@ async function handleCreate() {
             payload.append(`documents[${index}][label]`, document.label)
             payload.append(`documents[${index}][tags]`, document.tags)
             payload.append(`documents[${index}][owner_id]`, owner_uuid)
-            payload.append(`documents[${index}][owner_type_id]`, owner_type)
+            payload.append(`documents[${index}][owner_type_id]`, document.owner_type_id)
+            payload.append(`documents[${index}][needsApproval]`, document.needsApproval)
         })
 
         const { uuid } = await documentsStore.createDocument(payload)

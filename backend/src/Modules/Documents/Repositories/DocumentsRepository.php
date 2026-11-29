@@ -35,7 +35,11 @@ final class DocumentsRepository extends BaseRepository
      */
     public function list(?DocumentListRequest $parameters = null): ?array
     {
-        $select = 'SELECT d.*, (SELECT label FROM document_types dt WHERE dt.id = d.type_id) AS type_label, (SELECT name FROM document_types dt WHERE dt.id = d.type_id) AS type_name';
+        $select = 'SELECT d.*, (SELECT label FROM document_types dt WHERE dt.id = d.type_id) AS type_label,
+                    (SELECT name FROM document_types dt WHERE dt.id = d.type_id) AS type_name,
+                    (SELECT EXISTS (SELECT ar.id from approval_requests ar where ar.owner_id = d.id and ar.owner_type_id = d.owner_type_id)) as needs_approval,
+                    (SELECT aps.code from approval_statuses aps inner join approval_requests ar on ar.owner_id = d.id and ar.owner_type_id= d.owner_type_id and aps.id = ar.status_id) as approval_status'
+                    ;
         $from = ' FROM documents d';
 
         $params = [];
@@ -60,6 +64,11 @@ final class DocumentsRepository extends BaseRepository
         if(isset($parameters->active) && $parameters->active !== '') {
             $where .= ' AND d.active = ?';
             $params[] = $parameters->active;
+        }
+
+        if(isset($parameters->approval_status) && $parameters->approval_status !== '') {
+            $where .= ' AND (SELECT aps.code from approval_statuses aps inner join approval_requests ar on ar.owner_id = d.id and ar.owner_type_id= d.owner_type_id and aps.id = ar.status_id) = ?';
+            $params[] = $parameters->approval_status;
         }
 
         if(isset($parameters->created_at) && $parameters->created_at !== '') {

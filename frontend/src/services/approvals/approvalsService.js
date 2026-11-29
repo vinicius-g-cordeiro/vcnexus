@@ -16,6 +16,10 @@ const approvalsService = {
     async fetchOwnerApprovals(owner_type, owner_uuid){
       const response = await api.query(`/approvals/owner/${owner_type}/${owner_uuid}/`, {owner_type: owner_type, owner_uuid: owner_uuid})
       return response.data
+    },
+    async fetchApprovalWorkflows() {
+      const response = await api.query('/approvals/workflows/')
+      return response.data
     }
 }
 

@@ -1,0 +1,3 @@
+
+ALTER TABLE "organization_unit_members" ADD CONSTRAINT "fk_organization_unit_member_organizationunit_key"  FOREIGN KEY ("organization_unit_id") REFERENCES "organization_units" ("id") ON UPDATE NO ACTION ON DELETE SET NULL DEFERRABLE INITIALLY DEFERRED ;
+ALTER TABLE "organization_unit_members" ADD CONSTRAINT "fk_organization_unit_member_user_credentials_key"  FOREIGN KEY ("user_id") REFERENCES "user_credentials" ("id") ON UPDATE NO ACTION ON DELETE SET NULL DEFERRABLE INITIALLY DEFERRED ;

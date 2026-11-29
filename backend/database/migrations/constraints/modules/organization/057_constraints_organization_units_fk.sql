@@ -1,0 +1,3 @@
+
+ALTER TABLE "organization_units" ADD CONSTRAINT "fk_organization_unit_owner_types"  FOREIGN KEY ("owner_type_id") REFERENCES "ownable_types" ("id") ON UPDATE NO ACTION ON DELETE SET NULL DEFERRABLE INITIALLY DEFERRED ;
+ALTER TABLE "organization_units" ADD CONSTRAINT "fk_organization_unit_parent_id"  FOREIGN KEY ("parent_id") REFERENCES "organization_units" ("id") ON UPDATE NO ACTION ON DELETE SET NULL DEFERRABLE INITIALLY DEFERRED ;

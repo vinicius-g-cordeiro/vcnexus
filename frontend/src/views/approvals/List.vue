@@ -97,12 +97,7 @@ function activate(uuid) {
                     <p class="text-zinc-500 dark:text-zinc-400 text-sm">{{ meta.total }} total</p>
                 </h1>
                 <ul class="flex justify-between items-end">
-
-                    <router-link v-if="owner_type && owner_uuid" :to="{ name: 'documents.create.user', params: {owner_type: owner_type, owner_uuid: owner_uuid} }" class="bg-olive-wood-500 hover:bg-olive-wood-600 px-4 py-2 rounded-md font-medium text-white text-xs transition">
-                        <i class="bi bi-file-earmark"></i>
-                        New Approval Request
-                    </router-link>
-                    <router-link v-else :to="{ name: 'documents.create' }" class="bg-olive-wood-500 hover:bg-olive-wood-600 px-4 py-2 rounded-md font-medium text-white text-xs transition">
+                    <router-link :to="{ name: 'approvals.create' }" class="bg-olive-wood-500 hover:bg-olive-wood-600 px-4 py-2 rounded-md font-medium text-white text-xs transition">
                         <i class="bi bi-file-earmark"></i>
                         New Approval Request
                     </router-link>
@@ -133,72 +128,32 @@ function activate(uuid) {
                                 {{ item.id }}
                             </td>
                             <td class="px-4 py-3">
-                                <div class="flex items-center gap-3">
-                                    <div class="flex items-center gap-2">
-                                        <object v-if="item.path && (item.path.includes('.pdf') || item.path.includes('.doc') || item.path.includes('.docx'))" :data="`${storageBase}/storage/documents/${item.type_name}/${item.path}`" type="application/pdf" class="rounded-md w-24 h-24 object-scale-down">
-                                        </object>
-                                        <img v-else-if="item.path" :src="`${storageBase}/storage/documents/${item.type_name}/${item.path}`" alt="Document Image" class="rounded-md w-24 h-24 object-cover">
-                                        <div v-else class="flex justify-center items-center bg-zinc-300 dark:bg-zinc-700 rounded-md w-24 h-24">
-                                            <i class="text-zinc-500 dark:text-zinc-400 text-3xl bi bi-file-earmark"></i>
-                                        </div>
-                                    </div>
-                                    <div class="gap-2 min-w-0">
-                                        <p class="text-zinc-500 dark:text-zinc-400 text-xs truncate">
-                                            <span class="font-medium">Name:</span> {{ item.name }}
-                                        </p>
-                                        <p class="text-zinc-500 dark:text-zinc-400 text-xs truncate">
-                                            <span class="font-medium">Label:</span> {{ item.label }}
-                                        </p>
-                                        <p class="text-zinc-500 dark:text-zinc-400 text-xs truncate">
-                                            <span class="font-medium">Type:</span> {{ item.type_label }}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div v-if="item.path" class="flex items-center gap-2 mt-1">
-                                    <a :href="`${storageBase}/storage/documents/${item.type_name}/${item.path}`" target="_blank" class="font-medium text-olive-wood-500 hover:text-olive-wood-600 dark:hover:text-olive-wood-400 text-xs transition">
-                                        <i class="bi-box-arrow-up-right bi"></i>
-                                        Open Document
-                                    </a>
+                                <div class="flex flex-col items-start gap-3">
+                                    <p class="">
+                                        <span class="font-bold">Worflow:</span> {{ item.workflow_name }}
+                                    </p>
+                                    <p class="text-zinc-500 dark:text-zinc-400 text-xs truncate">
+                                        <span class="font-nunito">Type:</span> {{ item.owner_type }}
+                                    </p>
                                 </div>
                             </td>
-                            <td class="flex flex-col gap-2 px-4 py-3">
-                                <span class="flex mb-2 rounded-full font-medium text-xs">
-                                    <b>Created:</b>{{ formatDate(item.created_at) }}
-                                </span>
-                                <div class="flex items-center gap-2">
-                                    <span class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full font-medium text-xs" :class="item.active === 1
-                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400'
-                                        : 'bg-zinc-200 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300'">
-                                        <span class="rounded-full w-1.5 h-1.5" :class="item.active === 1 ? 'bg-emerald-500' : 'bg-zinc-400'"></span>
-                                        {{ Number(item.active) === 1 ? 'Active' : 'Inactive' }}
-                                    </span>
-                                </div>
-                                <div v-if="item.tags" class="flex flex-wrap items-center gap-2">
-                                    <span v-for="tag in item.tags.split(',')" :key="tag" class="inline-flex items-center gap-1 bg-zinc-200 dark:bg-zinc-700 px-2.5 py-0.5 rounded-full font-medium text-zinc-600 dark:text-zinc-300 text-xs">
-                                        {{ tag }}
-                                    </span>
-                                </div>
 
+                            <td>
+                                <div class="gap-2 min-w-0">
+                                    <p class="text-zinc-500 dark:text-zinc-400 text-xs truncate">
+                                        <span class="font-medium">Statuses:</span> {{ item.status }}
+                                    </p>
+                                    <p class="text-zinc-500 dark:text-zinc-400 text-xs truncate">
+                                        <span class="font-medium">Requested by:</span> {{ item.requested_by }}
+                                    </p>
+                                </div>
                             </td>
-                            <td class="px-4 py-3 text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
-                                <div class="flex items-center gap-2">
-                                    <RouterLink :to="{ name: 'documents.edit', params: { uuid: item.uuid } }" class="text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 dark:text-zinc-400 hover:underline">
-                                        <i class="bi bi-pencil-fill"></i>
-                                    </RouterLink>
+                            <td>
 
-                                    <button v-if="item.active === 1" type="button" @click="deactivate(item.uuid)" class="text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 dark:text-zinc-400 hover:underline">
-                                        <i class="bi bi-trash-fill"></i>
-                                    </button>
-                                    <button v-else type="button" @click="activate(item.uuid)" class="text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 dark:text-zinc-400 hover:underline">
-                                        <i class="bi bi-check-circle-fill"></i>
-                                    </button>
-
-                                    <button v-if="item.subscription_type_id === 1" type="button" @click="block(item.uuid)" class="text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 dark:text-zinc-400 hover:underline">
-                                        <i class="bi bi-lock-fill"></i>
-                                    </button>
-                                </div>
                             </td>
                         </tr>
+
+
 
                         <tr v-if="!loading && items.length === 0">
                             <td colspan="5" class="px-4 py-10 text-zinc-500 dark:text-zinc-400 text-center">

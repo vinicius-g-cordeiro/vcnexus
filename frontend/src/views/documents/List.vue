@@ -25,6 +25,7 @@ let fields = [
     { name: 'docNumber', label: 'Document Number', type: 'number', placeholder: 'Search by document number', classes: 'lg:col-span-1' },
     { name: 'search', label: 'Search', type: 'text', placeholder: 'Search by name, tags, number, owner ', classes: 'lg:col-span-2' },
     { name: 'status', label: 'Status', type: 'select', default: 1 , options: [{ value: '1', label: 'Active' }, { value: '0', label: 'Inactive' }] },
+    { name: 'approval_status', label: 'Approval Status', type: 'select', default: 'pending' , options: [{ value: 'pending', label: 'Pending' }, { value: 'approved', label: 'Approved' }] },
 ]
 
 
@@ -175,7 +176,10 @@ function activate(uuid) {
                                     </div>
                                     <div class="gap-2 min-w-0">
                                         <p class="text-zinc-500 dark:text-zinc-400 text-xs truncate">
-                                            <span class="font-medium">Name:</span> {{ item.name }}
+                                            <span class="font-medium">Original File Name:</span> {{ item.name }}
+                                        </p>
+                                        <p class="text-zinc-500 dark:text-zinc-400 text-xs truncate">
+                                            <span class="font-medium">Name:</span> {{ item.path }}
                                         </p>
                                         <p class="text-zinc-500 dark:text-zinc-400 text-xs truncate">
                                             <span class="font-medium">Label:</span> {{ item.label }}
@@ -202,6 +206,14 @@ function activate(uuid) {
                                         : 'bg-zinc-200 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300'">
                                         <span class="rounded-full w-1.5 h-1.5" :class="item.active === 1 ? 'bg-emerald-500' : 'bg-zinc-400'"></span>
                                         {{ Number(item.active) === 1 ? 'Active' : 'Inactive' }}
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-2" v-if="item.needs_approval">
+                                    <span class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full font-medium text-xs" :class="item.approval_status === 'pending'
+                                        ? 'bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-400'
+                                        : 'bg-emerald-200 text-emerald-600 dark:bg-emerald-700 dark:text-emerald-300'">
+                                        <span class="rounded-full w-1.5 h-1.5" :class="item.approval_status === 'pending' ? 'bg-orange-500' : 'bg-green-400'"></span>
+                                        {{ item.approval_status === 'pending' ? 'Pending Approval' : 'Approval Accepted' }} by {{ item.workflow }} team
                                     </span>
                                 </div>
                                 <div v-if="item.tags" class="flex flex-wrap items-center gap-2">
