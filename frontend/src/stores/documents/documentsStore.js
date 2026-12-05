@@ -37,10 +37,10 @@ export const useDocumentsStore = defineStore("documents", {
       this.error = null
       try{
         const response = await documentsService.createDocument(form);
-        this.documents = response.data;
+        this.documents = response?.data;
         return true;
       }catch(error){
-        this.error = error.message;
+        this.error = error?.message;
       } finally {
         this.loading = false;
       }

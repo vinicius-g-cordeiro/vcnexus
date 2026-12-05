@@ -94,7 +94,7 @@ final class DocumentsRepository extends BaseRepository
     }
 
     public function getDocumentTypeNameById(int $typeId): ?string {
-        $query = 'SELECT name FROM document_types WHERE id = ?';
+        $query = 'SELECT name FROM document_types dt WHERE dt.id = ?';
         $result = $this->db->Execute($query, [$typeId]);
 
         if ($result && !$result->EOF) {
@@ -118,7 +118,7 @@ final class DocumentsRepository extends BaseRepository
         if(isset($ownerUuid) && !empty($ownerUuid)) {
 
             $owner = $this->db->GetRow(
-                'SELECT name FROM ownable_types WHERE id = ?',
+                'SELECT name FROM ownable_types ot WHERE ot.id = ?',
                 [$ownerType]
             );
 

@@ -9,7 +9,7 @@
 
         <form @submit.prevent="handleSubmit" class="flex flex-col gap-4">
             <div class="gap-4 grid grid-cols-1 sm:grid-cols-2">
-                <Select v-model="form.approval_workflow_id" label="Approval Workflow" name="approval_workflow_id" :options="approvalWorkflowOptions" placeholder="Select Approval Workflow" required />
+                <Select v-model="form.approval_workflow_id" label="Approval Workflow" name="approval_workflow_id" id="approval_workflow_id" :options="approvalWorkflowOptions" placeholder="Select Approval Workflow" required />
                 <Select v-model="form.owner_type_id" label="Owner Type" name="owner_type_id" id="owner_type_id" :options="ownerTypeIdOptions" placeholder="Select" required />
             </div>
         </form>
@@ -33,7 +33,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue'])
 const referencesStore = useReferencesStore()
 const approvalsStore = useApprovalsStore()
-const approvalWorkflowOptions = computed(() => approvalWorkflowOptions.value = approvalsStore.approvalWorkflows?.map(t => ({ label: t.name, value: t.id})))
+const approvalWorkflowOptions = computed(() => approvalsStore.approvalWorkflows?.map(t => ({ label: t.name, value: t.id})))
 
 const form = reactive({
     owner_type_id: '',

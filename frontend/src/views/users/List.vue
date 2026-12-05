@@ -4,9 +4,10 @@ import FilterForm from '@/components/forms/FilterForm.vue'
 import { useListing } from '@/composables/useListing'
 import { useUserStore } from '@/stores/users/userStore'
 import { useAuthStore } from '@/stores/authentication/authenticationStore'
-
+import { useRoute, useRouter } from 'vue-router'
 
 const authStore = useAuthStore()
+const route = useRoute();
 
 const filters = ref({})
 
@@ -22,6 +23,9 @@ const { items, loading, error, meta, load, clear } = useListing('/users', 10)
 const lastPage = computed(() => Math.max(1, Math.ceil(meta.total / meta.perPage)))
 const from = computed(() => (meta.total === 0 ? 0 : (meta.page - 1) * meta.perPage + 1))
 const to = computed(() => Math.min(meta.page * meta.perPage, meta.total))
+
+const optionalPermissions = route.meta.optionalPermissions ? route.meta.optionalPermissions : []
+
 
 function search(values) {
     load(values, 1)
@@ -167,7 +171,7 @@ async function unblock(uuid) {
                                 </div>
                             </td>
                             <td class="flex flex-col gap-2 px-4 py-3">
-                                <p class="items-center text-md italic">
+                                <p class="items-center text-md italic" v-if="authStore.hasPermissions(optionalPermissions)">
                                     <router-link :to="{name: 'users.documents', params: {owner_type: 1, owner_uuid: item.id} }">
                                         <i class="bi bi-file-earmark"></i>
                                         <span>Documents</span>

@@ -13,7 +13,6 @@ const referencesStore = useReferencesStore()
 const documentsStore = useDocumentsStore()
 const userStore = useUserStore()
 
-
 const owner_uuid = route.params.owner_uuid
 const owner_type = route.params.owner_type
 
@@ -25,7 +24,7 @@ let fields = [
     { name: 'docNumber', label: 'Document Number', type: 'number', placeholder: 'Search by document number', classes: 'lg:col-span-1' },
     { name: 'search', label: 'Search', type: 'text', placeholder: 'Search by name, tags, number, owner ', classes: 'lg:col-span-2' },
     { name: 'status', label: 'Status', type: 'select', default: 1 , options: [{ value: '1', label: 'Active' }, { value: '0', label: 'Inactive' }] },
-    { name: 'approval_status', label: 'Approval Status', type: 'select', default: 'pending' , options: [{ value: 'pending', label: 'Pending' }, { value: 'approved', label: 'Approved' }] },
+    { name: 'approval_status', label: 'Approval Status', type: 'select', default: null , options: [{ value: 'pending', label: 'Pending' }, { value: 'approved', label: 'Approved' }] },
 ]
 
 

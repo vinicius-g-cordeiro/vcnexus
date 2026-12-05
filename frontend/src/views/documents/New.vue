@@ -21,6 +21,7 @@
                 </div>
 
                 <Files v-if="selectedSection === 'files'" v-model="draft.documents" :document-types="documentTypeOptions" :owner-types="ownerTypeOptions" :documents="draft.documents" :max-files="10" :max-file-size="10485760" />
+                <Workflow v-if="selectedSection === 'workflow'" v-model="draft.workflow" :fields="draft.workflow" :owner-type-id-options="ownerTypeOptions" :approval-workflow-options="referencesStore.approvalWorkflows" />
 
                 <div class="flex items-center gap-3 mt-6 max-w-2xl">
                     <button type="button" :disabled="submitting" @click="handleCreate" class="flex items-center gap-2 bg-zinc-900 hover:bg-zinc-700 dark:bg-zinc-100 dark:hover:bg-zinc-300 disabled:opacity-50 px-4 py-2 rounded-md font-medium text-white dark:text-zinc-900 text-sm transition-colors">
@@ -39,16 +40,18 @@ import { useRouter, useRoute } from 'vue-router'
 import { useReferencesStore } from '@/stores/references/referencesStore'
 import { useDocumentsStore } from '@/stores/documents/documentsStore'
 import Files from '@/components/forms/documents/Files.vue'
+import Workflow from '@/components/forms/documents/Workflow.vue'
 
 const route = useRoute()
+const router = useRouter()
 const referencesStore = useReferencesStore()
 const documentsStore = useDocumentsStore()
 
 const documentTypeOptions = computed(() => referencesStore.document_types.map(t => ({ label: t.label, value: t.id })))
 const ownerTypeOptions = computed(() => referencesStore.owner_types.map(t => ({ label: t.label, value: t.id })))
 const sections = ref([
-    { name: 'files', label: 'Document', required: false, icon: 'bi bi-file-earmark'}
-
+    { name: 'files', label: 'Document', required: false, icon: 'bi bi-file-earmark'},
+    { name: 'workflow', label: 'Workflow', required: false, icon: 'bi bi-arrow-repeat'}
 ])
 
 
@@ -83,12 +86,14 @@ async function handleCreate() {
             payload.append(`documents[${index}][tags]`, document.tags)
             payload.append(`documents[${index}][owner_id]`, owner_uuid)
             payload.append(`documents[${index}][owner_type_id]`, document.owner_type_id)
-            payload.append(`documents[${index}][needsApproval]`, document.needsApproval)
+            payload.append(`documents[${index}][needsApproval]`, workflow.needsApproval)
+            payload.append(`documents[${index}][approval_workflow_id]`, workflow.approval_workflow_id)
         })
 
         const { uuid } = await documentsStore.createDocument(payload)
-        router.push({ name: 'documents.list', params: { uuid } })
+        router.push({ name: 'documents.view', params: { uuid } })
     } catch (err) {
+        console.error(`Error creating documents: ${err}`)
         submitError.value = err?.response?.data?.message ?? 'Failed to create documents. Please check the required fields and try again.'
     } finally {
         submitting.value = false

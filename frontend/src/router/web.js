@@ -78,6 +78,8 @@ const routes = [
               breadcrumbs: [],
               actions: [],
               title: "Users",
+              requiredPermissions: ['users.view', 'users.create', 'users.edit'],
+              optionalPermissions: ['documents.view', 'documents.create', 'documents.edit'],
             },
           },
           {
@@ -108,6 +110,7 @@ const routes = [
               breadcrumbs: [],
               actions: [],
               title: "User Documents",
+              requiredPermissions: ['documents.view', 'documents.create', 'documents.edit'],
             }
           }
         ]
@@ -115,6 +118,9 @@ const routes = [
       {
         path: "tenants",
         name: "tenants",
+        meta: {
+          requiresPermission: ['tenant.view', 'tenant.create', 'tenant.edit'],
+        },
         children: [
           {
             path: "/",
@@ -167,6 +173,9 @@ const routes = [
       {
         path: 'documents/',
         name: 'documents',
+        meta: {
+          requiresPermission: ['documents.view', 'documents.create', 'documents.edit'],
+        },
         children: [
           {
             path: "/",
@@ -213,6 +222,9 @@ const routes = [
       {
         path: "approvals/",
         name: "approvals",
+        meta: {
+          requiresPermission: ['approval.view', 'approval.create', 'approval.edit'],
+        },
         children: [
           {
             path: '/',
@@ -276,7 +288,7 @@ router.beforeEach(async (to, from) => {
         return Array.isArray(permission) ? permission : [permission];
       });
 
-    if (authStore.hasPermission(requiredPermissions) === false) {
+    if (authStore.hasPermissions(requiredPermissions) === false) {
       return { name: "home.auth" };
     }
   }

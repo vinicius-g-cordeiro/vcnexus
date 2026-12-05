@@ -96,7 +96,6 @@
 
                 <!-- Database-driven type -->
                 <div class="flex flex-col gap-1">
-                    <Select v-model="item.needsApproval" label="Needs Approval" id="needsApproval" placeholder="" :required="true" @change="setNeedsApproval(item.id, $event.target.value)" :options="[{value: '', label: ''}, {value: false, label: 'No'}, { value: true, label: 'Yes'}]" />
 
                     <Input v-model="item.label" label="Label" name="label" id="label" placeholder="Enter a label for the file" :required="true" />
 
@@ -123,7 +122,7 @@ import Input from '@/components/inputs/Input.vue'
 
 const props = defineProps({
     modelValue: {
-        type: Array,
+        type: [Array,Object],
         default: () => [],
     },
     documentTypes: {
@@ -200,7 +199,7 @@ function iconFor(kind) {
     return icons[kind] ?? icons.file
 }
 
-function createItem(file, type_id = '', label = '', tags = '', owner_type_id = '', needsApproval = false) {
+function createItem(file, type_id = '', label = '', tags = '', owner_type_id = '') {
     return {
         id: ++nextId,
         file,
@@ -209,8 +208,7 @@ function createItem(file, type_id = '', label = '', tags = '', owner_type_id = '
         label: label === null ? '' : String(label),
         owner_type_id: owner_type_id == null ? '' : String(owner_type_id),
         kind: kindOf(file),
-        preview: URL.createObjectURL(file),
-        needsApproval: needsApproval == null ? '' : Boolean(false),
+        preview: URL.createObjectURL(file)
     }
 }
 
@@ -267,13 +265,6 @@ function setType(id, type_id) {
     emitFiles()
 }
 
-function setNeedsApproval(id, needsApproval){
-    const item = files.value.find(file => file.id === id)
-    if(!item) return
-    item.needsApproval = needsApproval
-    emitFiles()
-}
-
 function setOwnerTypeId(id, owner_type_id){
     const item = files.value.find(file => file.id === id)
     if(!item) return
@@ -304,8 +295,7 @@ function emitFiles() {
         type_id: item.type_id,
         label: item.label,
         tags: item.tags,
-        owner_type_id: item.owner_type_id,
-        needsApproval: item.needsApproval,
+        owner_type_id: item.owner_type_id
     })))
 }
 
@@ -339,7 +329,7 @@ watch(
         files.value = incoming
             .filter(entry => entry?.file instanceof File)
             .slice(0, props.maxFiles)
-            .map(entry => createItem(entry.file, entry.type_id, entry.label, entry.tags, entry.owner_type_id, entry.needsApproval))
+            .map(entry => createItem(entry.file, entry.type_id, entry.label, entry.tags, entry.owner_type_id))
     },
     { immediate: true },
 )

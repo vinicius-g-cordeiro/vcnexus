@@ -10,7 +10,7 @@ export const useAuthStore = defineStore("auth", {
     monitorHydration: false,
     menus: [],
   }),
- 
+
   getters: {
     isAuthenticated: (state) => !!state.sessionUser,
     isSuperAdmin: (state) => !!state.sessionUser && state.sessionUser?.roles.indexOf('1') >= 0,
@@ -35,7 +35,19 @@ export const useAuthStore = defineStore("auth", {
       permissions = permission.map(
         (item) => !!this.sessionUser.permissions.find((p) => p === item),
       );
-      
+
+      return permissions.some((item) => item === true);
+    },
+    hasAnyPermission(permission = Array.prototype) {
+      let permissions = [];
+      if (!Array.isArray(permission)) {
+        permissions = [permission];
+      }
+
+      permissions = permission.map(
+        (item) => !!this.sessionUser.permissions.find((p) => p === item),
+      );
+
       return permissions.some((item) => item === true);
     },
     async login(credentials) {

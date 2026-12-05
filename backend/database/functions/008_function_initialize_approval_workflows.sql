@@ -2,27 +2,27 @@ CREATE OR REPLACE FUNCTION initialize_approval_workflows() RETURNS TABLE (v_id B
 
 INSERT INTO approval_workflows
 ("uuid", active, "name", workflow_type_id, owner_type_id, created_by, updated_by, tenant_id)
-VALUES(uuidv7(), 1, 'IT Systems', 1, 1, 1, null, null);
+VALUES(uuidv7(), 1, 'Management Department', 1, 1, 1, null, null);
 
 INSERT INTO approval_workflows
 ("uuid", active, "name", workflow_type_id, owner_type_id, created_by, updated_by, tenant_id)
-VALUES(uuidv7(), 1, 'Health', 1, 1, 1, null, null);
+VALUES(uuidv7(), 1, 'IT Systems Department', 1, 1, 1, null, null);
 
 INSERT INTO approval_workflows
 ("uuid", active, "name", workflow_type_id, owner_type_id, created_by, updated_by, tenant_id)
-VALUES(uuidv7(), 1, 'Administration', 1, 1, 1, null, null);
+VALUES(uuidv7(), 1, 'Health Department', 1, 1, 1, null, null);
 
 INSERT INTO approval_workflows
 ("uuid", active, "name", workflow_type_id, owner_type_id, created_by, updated_by, tenant_id)
-VALUES(uuidv7(), 1, 'Logistics', 1, 1, 1, null, null);
+VALUES(uuidv7(), 1, 'Administration Department', 1, 1, 1, null, null);
 
 INSERT INTO approval_workflows
 ("uuid", active, "name", workflow_type_id, owner_type_id, created_by, updated_by, tenant_id)
-VALUES(uuidv7(), 1, 'HR', 1, 1, 1, null, null);
+VALUES(uuidv7(), 1, 'Logistics Department', 1, 1, 1, null, null);
 
 INSERT INTO approval_workflows
 ("uuid", active, "name", workflow_type_id, owner_type_id, created_by, updated_by, tenant_id)
-VALUES(uuidv7(), 1, 'Management', 1, 1, 1, null, null);
+VALUES(uuidv7(), 1, 'HR Department', 1, 1, 1, null, null);
 
 END;
 $$;

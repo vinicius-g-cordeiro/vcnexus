@@ -12,7 +12,6 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-
 // get the arguments
 $arguments = $argv;
 
@@ -41,7 +40,6 @@ foreach ($arguments as $argument => $value) {
         }
     }
 
-    
 }
 
 // run the commands in order
@@ -63,7 +61,7 @@ foreach ($options as $option => $command) {
             echo "\n" . sprintf('Running the %s command', $com) . "\n";
             try{
                 echo exec('php ' . $com);
-                
+
             }catch (Exception $e) {
                 echo $e->getTraceAsString() . "\n";
                 echo sprintf('Execution took %s seconds', round(microtime(true) - $initialTime, 2)) . "\n";
@@ -79,7 +77,7 @@ foreach ($options as $option => $command) {
                 foreach ($command as $com) {
                     echo "\n" . sprintf('Running the %s command', $com) . "\n";
                     echo exec('php ' . $com);
-                    
+
                 }
             }else{
                 echo sprintf('Running the %s command', $command) . "\n";
@@ -93,7 +91,6 @@ foreach ($options as $option => $command) {
     }
 
 }
-
 
 echo sprintf('Total execution time %s seconds', round(microtime(true) - $initialTime, 2)) . "\n";
 exit(0);
