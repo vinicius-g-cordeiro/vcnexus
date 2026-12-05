@@ -13,6 +13,6 @@ CREATE TABLE organization_units (
     updated_by bigint,
     deleted_by bigint,
     deleted_reason varchar(500),
-    tenant_id bigint NOT NULL DEFAULT 1
+    tenant_id bigint
 );
 COMMENT ON COLUMN "organization_units"."uuid" IS 'V7 UUID';

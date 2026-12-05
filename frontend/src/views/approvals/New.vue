@@ -44,6 +44,7 @@ import { useTenantStore } from '@/stores/tenants/tenantStore'
 import ApprovalRequirements from '@/components/forms/approvals/ApprovalRequirements.vue'
 
 const route = useRoute()
+const router = useRouter()
 const referencesStore = useReferencesStore()
 const approvalStore = useApprovalsStore()
 const tenantStore = useTenantStore()
@@ -110,9 +111,11 @@ async function handleCreate() {
         console.log(`workflow ${draft.workflow}`)
         appendToFormData(payload, 'workflow', draft.workflow)
 
-        console.dir(`payload: ${payload}`)
 
         const { uuid } = await approvalStore.createApprovalRequest(payload)
+        if(uuid){
+            router.push({ name: 'approvals.workflow.view' })
+        }
     } catch (err) {
         submitError.value = err?.response?.message ?? 'Failed to create request. Please check the required fields and try again.'
     } finally {

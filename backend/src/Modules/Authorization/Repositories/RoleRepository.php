@@ -32,7 +32,7 @@ final class RoleRepository extends BaseRepository
 
     /**
      * Function to get the roles of the system to be shown on the sidebar
-     * 
+     *
      * @return array<RoleResponseContext>
      */
     public function index() : ?array {
@@ -67,7 +67,7 @@ final class RoleRepository extends BaseRepository
         $query = <<<SQL
             select * from public.get_user_roles(?);
         SQL;
-        
+
         $params = [$user_id];
 
         $result = $this->scopedQuery($query, $params);
@@ -80,5 +80,5 @@ final class RoleRepository extends BaseRepository
         return $result;
     }
 
-    
+
 }

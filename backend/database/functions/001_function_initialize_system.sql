@@ -34,14 +34,7 @@ VALUES (
        (
               1,
               'Guest',
-              'System guest with limited access',
-              1,
-              null
-       ),
-       (
-              1,
-              'Public',
-              'System public with very limited access, usually user added from a outter system form...',
+              'System demo guest with limited access, only to show functionalities for new clients',
               1,
               null
        ) ON CONFLICT DO NOTHING;
@@ -891,6 +884,17 @@ VALUES (
               0,
               ARRAY ['approvals.view', 'approvals.create'],
               null
+       ),
+       (
+              uuidv7(),
+              1,
+              null,
+              'Approval Workflows',
+              'bi-diagram-3',
+              'approvals.workflows',
+              0,
+              ARRAY ['approvals.workflow.view', 'approvals.workflow.create'],
+              null
        ) ON CONFLICT DO NOTHING;
 INSERT INTO menus (
               "uuid",
@@ -1479,7 +1483,7 @@ VALUES (
               (
                      SELECT id
                      FROM menus
-                     WHERE route = 'approvals'
+                     WHERE route = 'approvals.workflows'
               ),
               'List Approval Workflows',
               'bi-diagram-3',
@@ -1494,7 +1498,7 @@ VALUES (
               (
                      SELECT id
                      FROM menus
-                     WHERE route = 'approvals'
+                     WHERE route = 'approvals.workflows'
               ),
               'New Approval Workflow',
               'bi-diagram-3-fill',
@@ -1504,6 +1508,7 @@ VALUES (
               null
        )
        ON CONFLICT DO NOTHING;
+
 END;
 $$;
 SELECT * FROM initialize_system ();

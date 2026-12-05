@@ -64,7 +64,12 @@ const submitError = ref(null)
 const selectedSection = ref('files')
 const sectionComplete = ref([])
 const draft = reactive({
-    documents: null
+    documents: null,
+    workflow: {
+        needsApproval: false,
+        approval_workflow_id: null,
+        owner_type_id: null
+    }
 })
 
 onMounted(async() => {
@@ -86,12 +91,15 @@ async function handleCreate() {
             payload.append(`documents[${index}][tags]`, document.tags)
             payload.append(`documents[${index}][owner_id]`, owner_uuid)
             payload.append(`documents[${index}][owner_type_id]`, document.owner_type_id)
-            payload.append(`documents[${index}][needsApproval]`, workflow.needsApproval)
-            payload.append(`documents[${index}][approval_workflow_id]`, workflow.approval_workflow_id)
         })
 
+
+        payload.append(`documents[needsApproval]`, draft.workflow.needsApproval)
+        payload.append(`documents[approval_workflow_id]`, draft.workflow.approval_workflow_id)
+        payload.append(`documents[owner_type_id]`, draft.workflow.owner_type_id)
+
         const { uuid } = await documentsStore.createDocument(payload)
-        router.push({ name: 'documents.view', params: { uuid } })
+        router.push({ name: 'documents.index' })
     } catch (err) {
         console.error(`Error creating documents: ${err}`)
         submitError.value = err?.response?.data?.message ?? 'Failed to create documents. Please check the required fields and try again.'

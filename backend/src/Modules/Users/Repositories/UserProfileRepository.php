@@ -53,7 +53,7 @@ final class UserProfileRepository extends BaseRepository
      */
     public function list(?UserListRequest $parameters): ?array {
 
-        $select = 'SELECT uc.email, up.*,uc.uuid, uc.id, uc.created_at, uc.active, uc.blocked, uc.status as online_status, (select array_agg(upe.slug)
+        $select = 'SELECT uc.email, up.*,uc.uuid, uc.id, uc.created_at, uc.active, uc.blocked, uc.status as online_status, uc.username, (select array_agg(upe.slug)
             from user_permissions up2
             inner join permissions upe on up2.permission_id = upe.id
             where up2.user_id = uc.id) "permissions",

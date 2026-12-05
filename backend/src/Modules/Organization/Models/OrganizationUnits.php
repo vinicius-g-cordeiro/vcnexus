@@ -29,7 +29,7 @@ final class OrganizationUnits extends BaseModel
     public ?int $updated_by;
     public ?int $deleted_by;
     public ?string $deleted_reason;
-    public int $tenant_id;
+    public ?int $tenant_id;
     public function __construct() {}
 
     public function toArray(): array

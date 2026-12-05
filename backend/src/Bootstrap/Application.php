@@ -31,6 +31,8 @@ use App\Shared\Events\Listeners\TenantRegisteredListener;
 use App\Modules\Documents\Controllers\DocumentsController;
 use App\Modules\References\Controllers\ReferencesController;
 use App\Modules\Authorization\Controllers\PermissionController;
+use App\Modules\Approval\Controllers\ApprovalWorkflowController;
+use App\Modules\Organization\Controllers\OrganizationController;
 use App\Modules\Authentication\Controllers\AuthenticationController;
 
 final class Application
@@ -65,7 +67,9 @@ final class Application
                 RoleController::class,
                 ReferencesController::class,
                 DocumentsController::class,
-                ApprovalController::class
+                ApprovalController::class,
+                ApprovalWorkflowController::class,
+                OrganizationController::class,
             ]
         );
 

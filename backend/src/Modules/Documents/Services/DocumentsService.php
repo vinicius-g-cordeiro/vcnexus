@@ -74,7 +74,7 @@ final class DocumentsService extends BaseService
 
                 /// @todo based on the type of file, send it for approval, based on the workflow. for example: medical certificates, and such. should be approved by the medical department
 
-                if((bool)$context->post['documents'][$key]['needsApproval'] === true){
+                if((bool)$context->post['documents']['needsApproval'] === true){
                     $createdApprovalRequest = $this->approvalService->create(ApprovalRequest::fromArray((array)object(
                         step: 1,
                         owner_id: $storedFile->id,
@@ -82,7 +82,7 @@ final class DocumentsService extends BaseService
                         owner_uuid: $context->post['owner_uuid'] ?? '',
                         owner_type_id: $documentDatabaseStoreContext->owner_type_id ?? '',
                         tenant_id: $this->tenant_id ?? (isset($context->post['tenant_id']) ? $context->post['tenant_id'] : null),
-                        workflow_id: 6 /// @note this is where  based on the type of document the workflow should be checked against
+                        workflow_id: $context->post['documents']['approval_workflow_id'] ?? 6 /// @note this is where  based on the type of document the workflow should be checked against
                     )));
                 }
 

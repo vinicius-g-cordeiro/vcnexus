@@ -67,13 +67,13 @@ final class ApprovalController extends BaseController
         }
     }
 
-    #[Route(methods: ['QUERY'], path: '/workflows')]
-    public function getApprovalWorkflows(): ?Response {
-        try{
-            $approvalWorkflows = $this->service->getApprovalWorkflows();
-            return Response::json(data: $approvalWorkflows, message: 'success')->send(200, [], true);
-        }catch(\Throwable $th) {
-            throw $th;
-        }
-    }
+    // #[Route(methods: ['QUERY'], path: '/workflows')]
+    // public function getApprovalWorkflows(): ?Response {
+    //     try{
+    //         $approvalWorkflows = $this->service->getApprovalWorkflows();
+    //         return Response::json(data: $approvalWorkflows, message: 'success')->send(200, [], true);
+    //     }catch(\Throwable $th) {
+    //         throw $th;
+    //     }
+    // }
 }

@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
 const props = defineProps({
-    modelValue: { type: [String, Number], default: '' },
+    modelValue: { type: [String, Number, Array], default: '' },
     placeholder: { type: String, default: '' },
     disabled: { type: Boolean, default: false },
     autofocus: { type: Boolean, default: false },
@@ -12,7 +12,9 @@ const props = defineProps({
     name: { type: String, default: '' },
     id: { type: String, default: '' },
     classes: { type: String, default: '' },
-    options: { type: Array, required: true }
+    options: { type: Array, required: true },
+    multiple: { type: Boolean, default: false },
+    closeOnSelect: { type: Boolean, default: true }
 })
 
 const emit = defineEmits([
@@ -27,11 +29,45 @@ const isOpen = ref(false)
 const search = ref('')
 const highlightedIndex = ref(-1)
 
+const selectedValues = computed(() => {
+    if (!props.multiple) {
+        return []
+    }
+
+    return Array.isArray(props.modelValue) ? props.modelValue : []
+})
+
 const selectedOption = computed(() => {
+    if (props.multiple) {
+        return null
+    }
+
     return props.options.find(
         option => String(option.value) === String(props.modelValue)
     ) || null
 })
+
+const selectedOptions = computed(() => {
+    if (!props.multiple) {
+        return []
+    }
+
+    return props.options.filter(option =>
+        selectedValues.value.some(
+            value => String(value) === String(option.value)
+        )
+    )
+})
+
+const isSelected = (option) => {
+    if (props.multiple) {
+        return selectedValues.value.some(
+            value => String(value) === String(option.value)
+        )
+    }
+
+    return String(option.value) === String(props.modelValue)
+}
 
 const filteredOptions = computed(() => {
     const query = search.value.trim().toLowerCase()
@@ -48,11 +84,23 @@ const filteredOptions = computed(() => {
 })
 
 const displayValue = computed(() => {
+    if (props.multiple) {
+        return search.value
+    }
+
     if (isOpen.value) {
         return search.value
     }
 
     return selectedOption.value?.label || ''
+})
+
+const displayPlaceholder = computed(() => {
+    if (props.multiple && selectedOptions.value.length) {
+        return ''
+    }
+
+    return props.placeholder
 })
 
 const open = async () => {
@@ -61,7 +109,9 @@ const open = async () => {
     }
 
     isOpen.value = true
-    search.value = selectedOption.value?.label || ''
+    search.value = props.multiple
+        ? ''
+        : (selectedOption.value?.label || '')
     highlightedIndex.value = -1
 
     await nextTick()
@@ -83,28 +133,65 @@ const toggle = () => {
     }
 }
 
-const selectOption = (option) => {
-    emit('update:modelValue', option.value)
+const emitChange = (value, option) => {
+    emit('update:modelValue', value)
 
     emit('change', {
-        target: {
-            value: option.value
-        },
+        target: { value },
         option
     })
+}
 
+const selectOption = (option) => {
+    if (props.multiple) {
+        const exists = selectedValues.value.some(
+            value => String(value) === String(option.value)
+        )
+
+        const next = exists
+            ? selectedValues.value.filter(
+                value => String(value) !== String(option.value)
+            )
+            : [...selectedValues.value, option.value]
+
+        emitChange(next, option)
+
+        search.value = ''
+        highlightedIndex.value = -1
+
+        if (props.closeOnSelect) {
+            close()
+        } else {
+            nextTick(() => input.value?.focus())
+        }
+
+        return
+    }
+
+    emitChange(option.value, option)
     close()
 }
 
-const clear = () => {
-    emit('update:modelValue', '')
+const removeValue = (option) => {
+    if (!props.multiple) {
+        return
+    }
 
-    emit('change', {
-        target: {
-            value: ''
-        },
-        option: null
-    })
+    const next = selectedValues.value.filter(
+        value => String(value) !== String(option.value)
+    )
+
+    emitChange(next, option)
+
+    if (isOpen.value) {
+        nextTick(() => input.value?.focus())
+    }
+}
+
+const clear = () => {
+    const emptyValue = props.multiple ? [] : ''
+
+    emitChange(emptyValue, null)
 
     search.value = ''
     highlightedIndex.value = -1
@@ -114,6 +201,14 @@ const clear = () => {
     }
 }
 
+const hasValue = computed(() => {
+    if (props.multiple) {
+        return selectedValues.value.length > 0
+    }
+
+    return props.modelValue !== ''
+})
+
 const handleInput = (event) => {
     search.value = event.target.value
     highlightedIndex.value = filteredOptions.value.length
@@ -122,6 +217,16 @@ const handleInput = (event) => {
 
     if (!isOpen.value) {
         isOpen.value = true
+    }
+}
+
+const handleBackspace = () => {
+    if (
+        props.multiple &&
+        !search.value &&
+        selectedOptions.value.length
+    ) {
+        removeValue(selectedOptions.value[selectedOptions.value.length - 1])
     }
 }
 
@@ -186,6 +291,10 @@ const handleKeydown = (event) => {
 
             break
 
+        case 'Backspace':
+            handleBackspace()
+            break
+
         case 'Escape':
             event.preventDefault()
             close()
@@ -234,21 +343,27 @@ onBeforeUnmount(() => {
                     'opacity-50 cursor-not-allowed': disabled
                 }
             ]">
-                <!-- Search icon -->
                 <div class="pl-3 text-zinc-500 dark:text-zinc-400">
                     <i class="bi bi-search"></i>
                 </div>
 
-                <!-- Input -->
-                <input ref="input" :id="id" :name="name" :value="displayValue" :placeholder="placeholder" :disabled="disabled" :required="required" :autofocus="autofocus" autocomplete="off" role="combobox" :aria-expanded="isOpen" aria-autocomplete="list"
-                    class="bg-transparent px-2 focus:outline-none w-full text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 text-xs" @focus="open" @input="handleInput" @keydown="handleKeydown" />
+                <div class="flex flex-wrap flex-1 items-center gap-1 py-1 pl-2 min-w-0">
+                    <span v-for="option in selectedOptions" :key="option.value" class="inline-flex items-center gap-1 bg-olive-wood-500/20 px-2 py-0.5 rounded text-zinc-900 dark:text-zinc-100 text-xs">
+                        {{ option.label }}
 
-                <!-- Clear -->
-                <button v-if="modelValue !== '' && !disabled" type="button" class="px-2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200" tabindex="-1" @mousedown.prevent @click="clear">
+                        <button v-if="!disabled" type="button" class="hover:text-tomato-500" tabindex="-1" @mousedown.prevent @click="removeValue(option)">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    </span>
+
+                    <input ref="input" :id="id" :name="name" :value="displayValue" :placeholder="displayPlaceholder" :disabled="disabled" :required="required && !hasValue" :autofocus="autofocus" autocomplete="off" role="combobox" :aria-expanded="isOpen" aria-autocomplete="list" aria-multiselectable="multiple"
+                        class="flex-1 bg-transparent px-1 focus:outline-none min-w-[4rem] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 text-xs" @focus="open" @input="handleInput" @keydown="handleKeydown" />
+                </div>
+
+                <button v-if="hasValue && !disabled" type="button" class="px-2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200" tabindex="-1" @mousedown.prevent @click="clear">
                     <i class="bi bi-x"></i>
                 </button>
 
-                <!-- Dropdown button -->
                 <button type="button" class="px-3 border-zinc-300 dark:border-zinc-600 border-l text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200" :disabled="disabled" tabindex="-1" @mousedown.prevent @click="toggle">
                     <i class="bi" :class="isOpen
                         ? 'bi-chevron-up'
@@ -256,20 +371,18 @@ onBeforeUnmount(() => {
                 </button>
             </div>
 
-            <!-- Dropdown -->
             <div v-if="isOpen" class="right-0 left-0 z-50 absolute bg-zinc-100 dark:bg-zinc-800 shadow-lg mt-1 border border-zinc-300 dark:border-zinc-600 rounded-md max-h-60 overflow-y-auto">
-                <!-- No results -->
+
                 <div v-if="!filteredOptions.length" class="px-3 py-2 text-zinc-500 dark:text-zinc-400 text-xs">
                     No results found.
                 </div>
 
-                <!-- Options -->
                 <button v-for="(option, index) in filteredOptions" :key="option.value" type="button" class="flex items-center px-3 py-2 w-full text-xs text-left transition-colors" :class="[
                     index === highlightedIndex
                         ? 'bg-zinc-200 dark:bg-zinc-700'
                         : 'hover:bg-zinc-200 dark:hover:bg-zinc-700',
 
-                    String(option.value) === String(modelValue)
+                    isSelected(option)
                         ? 'font-semibold'
                         : ''
                 ]" @mousedown.prevent @click="selectOption(option)" @mouseenter="highlightedIndex = index">
@@ -277,7 +390,7 @@ onBeforeUnmount(() => {
                         {{ option.label }}
                     </span>
 
-                    <i v-if="String(option.value) === String(modelValue)" class="ml-2 bi bi-check"></i>
+                    <i v-if="isSelected(option)" class="ml-2 bi bi-check"></i>
                 </button>
             </div>
         </div>

@@ -14,7 +14,7 @@
                 ]">
                     <i :class="['bi', section.icon, 'text-base']"></i>
                     {{ section.label }}
-                    
+
                 </button>
             </nav>
         </aside>
@@ -106,8 +106,8 @@ async function handleCreate() {
         if (draft.brandings.logo) payload.append('logo', draft.brandings.logo)
 
         const { uuid } = await tenantStore?.createTenant(payload)
-        
-        router.push({ name: 'tenants.edit', params: { uuid } })
+
+        router.push({ name: 'tenants.view' })
     }catch (err) {
         submitError.value = err?.response?.data?.message ?? 'Failed to create tenant/organization. Please check the required fields and try again.'
     } finally {

@@ -25,6 +25,7 @@
                 <span>{{ submitError }}</span>
             </div>
 
+
             <UserProfile v-show="selectedSection === 'profile'" mode="create" :profile="draft.profile" @update:modelValue="draft.profile = $event" />
             <UserCredentials v-show="selectedSection === 'credentials'" mode="create" :credentials="draft.credentials" @update:modelValue="draft.credentials = $event" />
             <UserPermissions v-show="selectedSection === 'permissions'" mode="create" :permissions="permissionsForDisplay" @update:modelValue="draft.permissions = $event" />
@@ -34,6 +35,7 @@
             <UserConsents v-show="selectedSection === 'consents'" mode="create" :consents="draft.consents" @update:modelValue="draft.consents = $event" />
             <UserSensitive v-show="selectedSection === 'sensitive'" mode="create" :sensitive="draft.sensitive" @update:modelValue="draft.sensitive = $event" />
             <UserEducation v-show="selectedSection === 'education'" mode="create" :education="draft.education" @update:modelValue="draft.education = $event" />
+            <UserDepartment v-show="selectedSection === 'departments'" mode="create" :departments="draft.departments" @update:modelValue="draft.departments = $event" />
 
             <div class="flex items-center gap-3 mt-6 max-w-2xl">
                 <button type="button" :disabled="submitting" @click="handleCreate" class="flex items-center gap-2 bg-zinc-900 hover:bg-zinc-700 dark:bg-zinc-100 dark:hover:bg-zinc-300 disabled:opacity-50 px-4 py-2 rounded-md font-medium text-white dark:text-zinc-900 text-sm transition-colors">
@@ -60,16 +62,18 @@ import UserContacts from '@/components/forms/users/UserContacts.vue'
 import UserConsents from '@/components/forms/users/UserConsents.vue'
 import UserSensitive from '@/components/forms/users/UserSensitive.vue'
 import UserEducation from '@/components/forms/users/UserEducation.vue'
+import UserDepartment from '@/components/forms/users/UserDepartment.vue'
 
 const router = useRouter()
 const userStore = useUserStore()
 const authorizationStore = useAuthorizationStore()
 
 const sections = ref([
-    { name: 'profile', label: 'Profile', icon: 'bi-person', required: true },
     { name: 'credentials', label: 'Credentials', icon: 'bi-key', required: true },
+    { name: 'profile', label: 'Profile', icon: 'bi-person', required: true },
     { name: 'permissions', label: 'Permissions', icon: 'bi-shield-check', required: true },
     { name: 'roles', label: 'Roles', icon: 'bi-person-badge', required: true },
+    { name: 'departments', label: 'Departments', icon: 'bi-diagram-3', required: true },
     { name: 'addresses', label: 'Addresses', icon: 'bi-geo-alt', required: false },
     { name: 'contacts', label: 'Contacts', icon: 'bi-telephone', required: false },
     { name: 'consents', label: 'Consents', icon: 'bi-file-earmark-check', required: false },
@@ -77,7 +81,7 @@ const sections = ref([
     { name: 'education', label: 'Education', icon: 'bi-mortarboard', required: false },
 ])
 
-const selectedSection = ref('profile')
+const selectedSection = ref('credentials')
 const submitting = ref(false)
 const submitError = ref('')
 const availablePermissions = ref([])
@@ -94,6 +98,7 @@ const draft = reactive({
     consents: [],
     sensitive: [],
     education: [],
+    departments: [],
 })
 
 const sectionComplete = computed(() => ({
@@ -101,6 +106,12 @@ const sectionComplete = computed(() => ({
     credentials: !!(draft.credentials.email && draft.credentials.password && draft.credentials.username),
     roles: draft.roles.length > 0,
     permissions: draft.permissions.length > 0,
+    departments: draft.departments.length > 0,
+    addresses: draft.addresses.length > 0,
+    contacts: draft.contacts.length > 0,
+    consents: draft.consents.length > 0,
+    sensitive: draft.sensitive.length > 0,
+    education: draft.education.length > 0,
 }))
 
 const permissionsForDisplay = computed(() => {
@@ -176,6 +187,7 @@ async function handleCreate() {
         appendToFormData(payload, 'contacts', draft.contacts)
         appendToFormData(payload, 'consents', draft.consents)
         appendToFormData(payload, 'sensitive', draft.sensitive)
+        appendToFormData(payload, 'departments', draft.departments.map(d => d.id))
 
         if (draft.education) {
             appendToFormData(payload, 'education', draft.education)
@@ -184,7 +196,9 @@ async function handleCreate() {
         if (draft.profile.avatarFile) payload.append('avatar', draft.profile.avatarFile)
 
         const { uuid } = await userStore.createUser(payload)
-        router.push({ name: 'users.edit', params: { uuid } })
+        if(uuid){
+            router.push({ name: 'users.view'})
+        }
     } catch (err) {
         submitError.value = err?.response?.data?.message ?? 'Failed to create user. Please check the required fields and try again.'
     } finally {

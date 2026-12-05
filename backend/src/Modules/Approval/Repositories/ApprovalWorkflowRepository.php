@@ -1,0 +1,80 @@
+<?php
+
+/**
+ * @brief
+ * @author Vinicius Goncalves Cordeiro <vinicordeirogo@gmail.com> <https://github.com/vinicius-g-cordeiro>
+ * @version 1.0
+ * @date 2026/09/14
+ * @copyright Copyright (c) 2026 - Vinicius Goncalves Cordeiro <vinicordeirogo@gmail.com> <https://github.com/vinicius-g-cordeiro>
+ */
+
+declare(strict_types=1);
+
+namespace App\Modules\Approval\Repositories;
+
+use App\Shared\Domain\BaseRepository;
+use App\Infrastructure\Database\Hydrator;
+use App\Modules\Approval\DTOs\ApprovalListRequest;
+use App\Modules\Approval\DTOs\ApprovalWorkflowListResponse;
+
+final class ApprovalWorkflowRepository extends BaseRepository
+{
+
+    protected function table(): string
+    {
+        return 'approval_workflows';
+    }
+
+    /**
+     * @throws \Exception
+     * @param mixed $parameters
+     * @return []|null
+     */
+    public function list(?ApprovalListRequest $parameters = null): ?array
+    {
+        $select =<<<SQL
+                    SELECT aw.name, aw.id, aw.uuid, aw.active,
+                        (SELECT uc.username FROM user_credentials uc WHERE uc.id = aw.created_by) AS created_by,
+                        (SELECT uc.username FROM user_credentials uc WHERE uc.id = aw.updated_by) AS updated_by,
+                        NULLIF('System',b.fantasy_name ) AS organization_name
+                    SQL;
+        $from = ' FROM approval_workflows aw
+                    LEFT JOIN business b ON b.tenant_id = aw.tenant_id';
+
+        $params = [];
+
+        $where = ' WHERE 1 = 1';
+
+        if (isset($parameters->search) && $parameters->search !== '') {
+            $searchTerm = '%' . $parameters->search . '%';
+            $columns = ['aw.name'];
+            $conditions = array_map(fn($col) => "public.unaccent(lower({$col})) LIKE public.unaccent(lower(?))", $columns);
+
+            $where .= ' AND (' . implode(' OR ', $conditions) . ')';
+
+            $params = [...$params, ...array_fill(0, count($columns), $searchTerm)];
+        }
+
+        if(isset($parameters->active) && $parameters->active !== '') {
+            $where .= ' AND aw.active = ?';
+            $params[] = $parameters->active;
+        }
+
+        $order = ' ';
+
+        $response = $this->scopedQuery(
+            $select . $from . $where . $order,
+            $params,
+            $parameters?->paginate ?? true,
+            $parameters?->per_page ?? 15,
+            $parameters?->page ?? 1,
+            'SELECT COUNT(*)' . $from . $where
+        );
+
+        return [
+            'list' => Hydrator::hydrateMany(ApprovalWorkflowListResponse::class, $response['data']??$response??[]),
+            'meta' => $response['meta']??[],
+        ];
+    }
+
+}

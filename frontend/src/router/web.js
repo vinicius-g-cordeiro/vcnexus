@@ -123,7 +123,7 @@ const routes = [
         },
         children: [
           {
-            path: "/",
+            path: "",
             name: "tenants.index",
             component: () => import("@/views/tenants/List.vue"),
             meta: {
@@ -171,14 +171,14 @@ const routes = [
         ]
       },
       {
-        path: 'documents/',
+        path: 'documents',
         name: 'documents',
         meta: {
           requiresPermission: ['documents.view', 'documents.create', 'documents.edit'],
         },
         children: [
           {
-            path: "/",
+            path: "",
             name: 'documents.index',
             component: () => import("@/views/documents/List.vue"),
             meta: {
@@ -220,14 +220,14 @@ const routes = [
         ]
       },
       {
-        path: "approvals/",
+        path: "approvals",
         name: "approvals",
         meta: {
           requiresPermission: ['approval.view', 'approval.create', 'approval.edit'],
         },
         children: [
           {
-            path: '/',
+            path: '',
             name: 'approvals.view',
             component: () => import("@/views/approvals/List.vue"),
             meta: {
@@ -245,6 +245,37 @@ const routes = [
               actions: [],
               title: 'New Approval Request'
             }
+          },
+          {
+            path: 'workflows',
+            name: 'approvals.workflow',
+            meta: {
+              requiresPermission: ['approval.workflow.view', 'approval.workflow.create', 'approval.workflow.edit'],
+            },
+            children: [
+              {
+                path: '',
+                name: 'approvals.workflow.view',
+                component: () => import('@/views/approvals/workflows/List.vue'),
+                meta: {
+                  breadcrumbs: [],
+                  actions: [],
+                  title: 'List Workflows',
+                  requiresPermission: ['approval.workflow.view'],
+                }
+              },
+              {
+                path: 'new',
+                name: 'approvals.workflow.create',
+                component: () => import('@/views/approvals/workflows/New.vue'),
+                meta: {
+                  breadcrumbs: [],
+                  actions: [],
+                  title: 'New Workflow',
+                  requiresPermission: ['approval.workflow.create']
+                }
+              }
+            ]
           }
         ]
       }

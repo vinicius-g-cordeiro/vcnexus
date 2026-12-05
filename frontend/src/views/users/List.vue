@@ -160,8 +160,8 @@ async function unblock(uuid) {
                                         </template>
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="font-medium truncate">{{ item.firstname }}</p>
-                                        <p class="text-zinc-500 dark:text-zinc-400 text-xs truncate">{{ item.email }}</p>
+                                        <p class="font-medium truncate">{{ item.firstname }} {{ item.surname }} {{ item.lastname }}</p>
+                                        <p class="text-zinc-500 dark:text-zinc-400 text-xs truncate">{{ item.email }} ({{  item.username }})</p>
                                         <div class="flex flex-wrap gap-1">
                                             <span v-for="r in item.roles || []" :key="r" class="bg-zinc-200 dark:bg-zinc-700 px-2 py-0.5 rounded-md font-medium text-zinc-700 dark:text-zinc-200 text-xs">
                                                 {{ r }}

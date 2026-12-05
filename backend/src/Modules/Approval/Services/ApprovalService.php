@@ -20,11 +20,12 @@ use App\Shared\Domain\DTOs\StoreResponse;
 use App\Shared\Domain\QueryObjectInterface;
 use App\Modules\Approval\DTOs\ApprovalRequest;
 use App\Modules\Approval\Repositories\ApprovalRepository;
+use App\Modules\Approval\Repositories\ApprovalWorkflowRepository;
 
 final class ApprovalService extends BaseService
 {
 
-    public function __construct(ADOConnection $db, ?string $tenant_id, ?string $user_id, private Request $request, private Session $session, private ApprovalRepository $repository)
+    public function __construct(ADOConnection $db, ?string $tenant_id, ?string $user_id, private Request $request, private Session $session, private ApprovalRepository $repository, private ApprovalWorkflowRepository $approvalWorkflowRepository)
     {
         parent::__construct($db,$tenant_id,$user_id);
     }
@@ -40,7 +41,7 @@ final class ApprovalService extends BaseService
     }
 
     public function getApprovalWorkflows(): ?array {
-        $approvalWorkflows = $this->repository->getApprovalWorkflows();
+        $approvalWorkflows = $this->approvalWorkflowRepository->list();
         return $approvalWorkflows;
     }
 

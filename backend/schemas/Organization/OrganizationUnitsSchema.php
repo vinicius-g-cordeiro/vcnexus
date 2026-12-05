@@ -22,7 +22,7 @@ use App\Shared\Schema\Attributes\TenantScoped;
 
 #[Timestamps(created_at: 'created_at', updated_at: 'updated_at', deleted_at: 'deleted_at')]
 #[Auditable(created_by: 'created_by', updated_by: 'updated_by', deleted_by: 'deleted_by', deleted_reason: 'deleted_reason')]
-#[TenantScoped(tenant_id: 'tenant_id', nullable: false)]
+#[TenantScoped(tenant_id: 'tenant_id', nullable: true)]
 #[ForeignKey(name: 'fk_organization_unit_owner_types', foreignKeys: ['owner_type_id'], references: 'ownable_types', columns: ['id'], actionOnUpdate: false, deleteAction: 'SET NULL', deferred: true)]
 #[ForeignKey(name: 'fk_organization_unit_parent_id', foreignKeys: ['parent_id'], references: 'organization_units', columns: ['id'], actionOnUpdate: false, deleteAction: 'SET NULL', deferred: true)]
 final class OrganizationUnitsSchema extends AbstractSchema
