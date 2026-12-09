@@ -2,6 +2,18 @@
 
 VCNexus is a multi-tenant ERP built as a **modular monolith** — one PHP application organized into clear business modules (Sales, Inventory, Finance, HR, and more), sharing common infrastructure where it makes sense, without splitting into microservices.
 
+## Tenants
+
+<img src="docs/images/vcnexus_screenshot_1.png" alt="vcnexus_screenshot" />
+
+## Users
+
+<img src="docs/images/vcnexus_screenshot_3.png" alt="vcnexus_screenshot3"/>
+
+## Products
+
+<img src="docs/images/vcnexus_screenshot_2.png" alt="vcnexus_screenshot2"/>
+
 ## Tech Stack
 
 | Layer | Choice |

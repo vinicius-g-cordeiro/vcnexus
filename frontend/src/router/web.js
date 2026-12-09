@@ -278,6 +278,93 @@ const routes = [
             ]
           }
         ]
+      },
+      {
+        path: "products",
+        name: "products",
+        meta: {
+          requiresPermission: ['products.index', 'products.create', 'products.edit'],
+        },
+        children: [
+          {
+            path: '',
+            name: 'products.index',
+            component: () => import("@/views/products/List.vue"),
+            meta: {
+              breadcrumbs: [],
+              actions: [],
+              title: "List Products"
+            }
+          },
+          {
+            path: "new",
+            name: 'products.create',
+            component: () => import('@/views/products/New.vue'),
+            meta: {
+              breadcrumbs: [],
+              actions: [],
+              title: 'New Product'
+            }
+          },
+        ]
+      },
+      {
+        path: "suppliers",
+        name: "suppliers",
+        meta: {
+          requiresPermission: ['suppliers.index', 'suppliers.create', 'suppliers.edit'],
+        },
+        children: [
+          {
+            path: '',
+            name: 'suppliers.index',
+            component: () => import("@/views/suppliers/List.vue"),
+            meta: {
+              breadcrumbs: [],
+              actions: [],
+              title: "List Products"
+            }
+          },
+          {
+            path: "new",
+            name: 'suppliers.create',
+            component: () => import('@/views/suppliers/New.vue'),
+            meta: {
+              breadcrumbs: [],
+              actions: [],
+              title: 'New Product'
+            }
+          },
+        ]
+      },
+      {
+        path: "orders",
+        name: "orders",
+        meta: {
+          requiresPermission: ['orders.index', 'orders.create', 'orders.edit'],
+        },
+        children: [
+          {
+            path: '',
+            name: 'orders.index',
+            component: () => import("@/views/orders/List.vue"),
+            meta: {
+              breadcrumbs: [],
+              actions: [],
+              title: "List Products"
+            }
+          },
+          {
+            path: "new",
+            name: 'orders.create',
+            component: () => import('@/views/orders/New.vue'),
+            meta: {
+              breadcrumbs: [],
+              actions: [],
+              title: 'New Product'
+            }
+          },
+        ]
       }
     ],
   },
