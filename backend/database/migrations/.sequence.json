@@ -55,5 +55,6 @@
     "approval_decision_types": 54,
     "approval_requests": 55,
     "organization_unit_members": 56,
-    "organization_units": 57
+    "organization_units": 57,
+    "approval_workflow_step_approvers": 58
 }

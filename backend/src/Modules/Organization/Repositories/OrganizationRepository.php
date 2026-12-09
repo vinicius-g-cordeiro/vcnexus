@@ -16,6 +16,7 @@ use App\Shared\Http\Request;
 use App\Shared\Domain\BaseRepository;
 use App\Infrastructure\Database\Hydrator;
 use App\Shared\Domain\QueryObjectInterface;
+use App\Shared\Domain\DataTransferObjectInterface;
 use App\Modules\Organization\Models\OrganizationUnits;
 
 final class OrganizationRepository extends BaseRepository
@@ -27,6 +28,10 @@ final class OrganizationRepository extends BaseRepository
     protected function table(): string
     {
         return 'organization_units';
+    }
+
+    public function storeOrganizationUnitMember(?DataTransferObjectInterface $dataTransferObject = null){
+
     }
 
     public function listDepartments(?QueryObjectInterface $queryObject = null): ?array {

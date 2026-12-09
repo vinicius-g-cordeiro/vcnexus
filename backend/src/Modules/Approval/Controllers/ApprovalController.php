@@ -21,6 +21,7 @@ use App\Shared\Http\Attributes\Middleware;
 use App\Modules\Approval\DTOs\ApprovalRequest;
 use App\Shared\Http\Middleware\AuthMiddleware;
 use App\Shared\Http\Controllers\BaseController;
+use App\Modules\Approval\DTOs\ApprovalListRequest;
 use App\Modules\Approval\Services\ApprovalService;
 use App\Shared\Http\Middleware\ErrorLogMiddleware;
 use App\Shared\Http\Middleware\TenantResolverMiddleware;
@@ -38,7 +39,8 @@ final class ApprovalController extends BaseController
     #[Route(methods: ['QUERY', 'GET'], path: '/')]
     public function list() : ?Response {
         try{
-            $approvals = $this->service->list();
+            $approvalListRequest = ApprovalListRequest::fromArray((array)$this->request->get());
+            $approvals = $this->service->list($approvalListRequest);
             return Response::json(data: $approvals, message: 'success')->send(200, [], true);
         }catch(\Throwable $th){
             throw $th;
@@ -67,13 +69,23 @@ final class ApprovalController extends BaseController
         }
     }
 
-    // #[Route(methods: ['QUERY'], path: '/workflows')]
-    // public function getApprovalWorkflows(): ?Response {
-    //     try{
-    //         $approvalWorkflows = $this->service->getApprovalWorkflows();
-    //         return Response::json(data: $approvalWorkflows, message: 'success')->send(200, [], true);
-    //     }catch(\Throwable $th) {
-    //         throw $th;
-    //     }
-    // }
+    #[Route(methods: ['GET', 'QUERY'], path: '/approval-types')]
+    public function getApprovalTypes(): ?Response {
+        try{
+            $approvals = $this->service->getApprovalTypes();
+            return Response::json(data: $approvals, message: 'success')->send(200, [], true);
+        }catch(\Throwable $th){
+            throw $th;
+        }
+    }
+
+    #[Route(methods: ['GET', 'QUERY'], path: '/pending-counts')]
+    public function getPendingCounts(): ?Response {
+        try{
+            $pendingCount = $this->service->getPendingCounts();
+            return Response::json(data: $pendingCount, message: 'success')->send(200, [], true);
+        }catch(\Throwable $th){
+            throw $th;
+        }
+    }
 }

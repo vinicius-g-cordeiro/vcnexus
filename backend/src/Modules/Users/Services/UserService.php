@@ -34,6 +34,8 @@ use App\Modules\Platform\Addresses\Models\Addresses;
 use App\Modules\Authentication\Models\UserCredentials;
 use App\Modules\Authorization\Models\TenantMembership;
 use App\Modules\Users\Repositories\UserProfileRepository;
+use App\Modules\Organization\Services\OrganizationService;
+use App\Modules\Organization\Models\OrganizationUnitMembers;
 use App\Shared\Domain\Exceptions\TransactionFailedException;
 use App\Modules\Authorization\Repositories\UserRolesRepository;
 use App\Modules\Users\Repositories\UserProfileConsentsRepository;
@@ -43,7 +45,7 @@ use App\Modules\Authorization\Repositories\UserPermissionsRepository;
 
 final class UserService extends BaseService
 {
-    public function __construct(ADOConnection $db, string $tenant_id, ?string $user_id, ?array $roles, private Request $request, private Session $session, private AuthenticationRepository $authenticationRepository, private UserProfileRepository $userProfileRepository, private UserProfileConsentsRepository $userProfileConsentsRepository, private UserTenantMembershipRepository $userTenantMembershipRepository, private UserRolesRepository $userRolesRepository, private UserPermissionsRepository $userPermissionsRepository, private UserCache $userCache) {
+    public function __construct(ADOConnection $db, string $tenant_id, ?string $user_id, ?array $roles, private Request $request, private Session $session, private AuthenticationRepository $authenticationRepository, private UserProfileRepository $userProfileRepository, private UserProfileConsentsRepository $userProfileConsentsRepository, private UserTenantMembershipRepository $userTenantMembershipRepository, private UserRolesRepository $userRolesRepository, private UserPermissionsRepository $userPermissionsRepository, private UserCache $userCache, private OrganizationService $organizationService) {
         parent::__construct($db, $tenant_id, $user_id, $roles);
     }
 
@@ -210,6 +212,16 @@ final class UserService extends BaseService
                 throw new TransactionFailedException('Could not store user sensitive information', 409);
             }
 
+            // save the organization unit for this user
+            if(isset($userStoreRequest->departments)){
+                array_map(function($value) use($userCredentials, $avatarResponse){
+                    array_map(function($val) use ($userCredentials, $avatarResponse) {
+                        $organizationUnitMember = OrganizationUnitMembers::fromArray(['user_id' => $userCredentials->id, 'organization_unit_id' => $val]);
+                        $response = $this->organizationService->storeOrganizationUnitMember($organizationUnitMember);
+                    }, $value);
+                }, $userStoreRequest->departments);
+            }
+
             return $user;
         });
 
@@ -353,6 +365,11 @@ final class UserService extends BaseService
     {
         $user = $this->userProfileRepository->contacts($uuid);
         return $user;
+    }
+
+    public function getUsersByDepartments(?array $departments = null) : ?array{
+        $users = $this->userProfileRepository->getUsersByDepartments($departments);
+        return $users;
     }
 
 }

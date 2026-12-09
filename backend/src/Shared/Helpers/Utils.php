@@ -1,6 +1,6 @@
 <?php
-/** 
- * @brief 
+/**
+ * @brief
  * @author Vinicius Goncalves Cordeiro <vinicordeirogo@gmail.com><https://github.com/vinicius-g-cordeiro>
  * @version 1.0
  * @date 2026/08/29
@@ -57,7 +57,6 @@ final class Utils
                 continue;
             }
 
-
             $current .= $char;
         }
 
@@ -65,7 +64,6 @@ final class Utils
 
         return $result;
     }
-
 
     /**
      * Removes accents from a string.
@@ -118,7 +116,7 @@ final class Utils
     }
 
     /**
-     * 
+     *
      */
     static function dateFormat($date, $format = 'd/m/Y')
     {
@@ -351,25 +349,30 @@ final class Utils
         return preg_replace('/[^a-zA-Z0-9]/', '-', $str);
     }
 
-
-    static function flatten(array $array): array
+    /**
+     * Flattens an associative array into a single-level array.
+     *
+     * @param array $array The array to flatten.
+     * @param array<string>|null $skipFlatten Keys whose nested arrays should not be flattened.
+     * @return array The flattened array.
+     */
+    static function flatten(array $array, ?array $skipFlatten = []): array
     {
         $result = [];
 
         foreach ($array as $key => $value) {
-            if (
-                is_array($value) &&
-                !array_is_list($value)
-            ) {
+            if (is_array($value) && !array_is_list($value)) {
+                if(in_array($key, $skipFlatten)) {
+                    $result[$key] = $value;
+                    continue;
+                }
                 $result = array_merge($result, self::flatten($value));
                 continue;
             }
-
             $result[$key] = $value;
         }
 
         return $result;
     }
-
 
 }

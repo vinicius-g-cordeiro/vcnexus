@@ -13,8 +13,8 @@
                 <Input v-model="form.description" label="Workflow Description" name="description" id="description" placeholder="Enter Workflow Description" required />
             </div>
             <div class="gap-4 grid grid-cols-1 sm:grid-cols-2">
-                <Select v-model="form.owner_type_id" label="Owner Type" name="owner_type_id" id="owner_type_id" :options="ownerTypeIdOptions" placeholder="Select" required />
-                <Select v-model="form.approval_type_id" label="Approval Type" name="approval_type_id" id="approval_type_id" :options="approvalTypeOptions" placeholder="Select" required />
+                <Select v-model="form.owner_type_id" label="Module" name="owner_type_id" id="owner_type_id" help='Where this approval will be used, eg: Documents would be used to handle document types' :options="ownerTypeIdOptions" placeholder="Select" required />
+                <Select v-if="authenticationStore.isSuperAdmin" v-model="form.tenant_id" label="Tenant" name="tenant_id" id="tenant_id" :options="tenantOptions" placeholder="Select" />
             </div>
         </form>
     </div>
@@ -24,8 +24,15 @@
 import { ref, computed, onMounted, reactive, watch } from 'vue'
 import { useReferencesStore } from '@/stores/references/referencesStore'
 import { useApprovalsStore } from '@/stores/approvals/approvalsStore'
+import { useAuthStore } from '@/stores/authentication/authenticationStore'
+import { useTenantStore } from '@/stores/tenants/tenantStore'
 import Select from '@/components/inputs/Select.vue'
 import Input from '@/components/inputs/Input.vue'
+
+const referencesStore = useReferencesStore()
+const tenantStore = useTenantStore()
+const approvalsStore = useApprovalsStore()
+const authenticationStore = useAuthStore()
 
 const props = defineProps({
     fields: { type: [Array,Object], default: () => [] },
@@ -34,19 +41,22 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue'])
-const referencesStore = useReferencesStore()
-const approvalsStore = useApprovalsStore()
-const approvalTypeOptions = computed(() => approvalsStore.approvalTypes?.map(t => ({ label: t.name, value: t.id})) || [ ])
+const approvalTypeOptions = computed(() => approvalsStore.approvalTypes?.map(t => ({ label: t.label || t.code || t.name, value: t.id})) || [ ])
+const tenantOptions = computed(() => tenantStore.tenants?.list.map(t=> ({label: t.trade_name || t.fantasy_name, value: t.id}))|| [])
+
 
 const form = reactive({
     owner_type_id: null,
     name: '',
     description: null,
     approval_type_id: null,
+    tenant_id: null
 })
 
 onMounted(async () => {
     await approvalsStore.fetchApprovalWorkflows()
+    await tenantStore.fetchAllTenants(0)
+    await approvalsStore.fetchApprovalTypes()
 })
 
 
@@ -55,6 +65,7 @@ function seedFromFields(val, { clearPassword } = {}) {
     form.name = val?.name
     form.description = val?.description
     form.approval_type_id = val?.approval_type_id
+    form.tenant_id = val?.tenant_id ?? null
 }
 
 seedFromFields(props.fields)

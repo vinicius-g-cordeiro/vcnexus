@@ -14,6 +14,7 @@ namespace App\Modules\Approval\Controllers;
 
 use App\Shared\Http\Request;
 use App\Shared\Http\Session;
+use App\Shared\Helpers\Utils;
 use App\Shared\Http\Response;
 use App\Shared\Http\DTOValidator;
 use App\Shared\Http\Attributes\Route;
@@ -23,7 +24,9 @@ use App\Shared\Http\Middleware\AuthMiddleware;
 use App\Shared\Http\Controllers\BaseController;
 use App\Shared\Http\Middleware\ErrorLogMiddleware;
 use App\Shared\Http\Middleware\TenantResolverMiddleware;
+use App\Modules\Approval\DTOs\ApprovalWorkflowListRequest;
 use App\Modules\Approval\Services\ApprovalWorkflowService;
+use App\Modules\Approval\DTOs\ApprovalWorkflowStoreRequest;
 
 #[Middleware(ErrorLogMiddleware::class)]
 #[Middleware(AuthMiddleware::class)]
@@ -39,7 +42,18 @@ final class ApprovalWorkflowController extends BaseController
     #[Permission(permissions:['approvals.workflow.view'])]
     public function list() : ?Response {
         try{
-            $approvalWorkflows = $this->service->list();
+            $approvalWorkflows = $this->service->list(ApprovalWorkflowListRequest::fromArray((array)$this->request->get()));
+            return Response::json(data: $approvalWorkflows, message: 'success')->send(200, [], true);
+        }catch(\Throwable $th){
+            throw $th;
+        }
+    }
+
+    #[Route(methods: ['QUERY', 'GET'], path: '/options')]
+    #[Permission(permissions:['approvals.workflow.view'])]
+    public function listOptions() : ?Response {
+        try{
+            $approvalWorkflows = $this->service->listWorkflowOptions();
             return Response::json(data: $approvalWorkflows, message: 'success')->send(200, [], true);
         }catch(\Throwable $th){
             throw $th;
@@ -47,10 +61,12 @@ final class ApprovalWorkflowController extends BaseController
     }
 
     #[Route(methods:['PUT','POST'], path: '/')]
-    #[Permission(permissions:['approvals.workflows.create'])]
+    #[Permission(permissions:['approvals.workflow.create'])]
     public function create(): ?Response{
         try{
-
+            $params = (array)$this->request->params();
+            $approvalWorkflowStoreRequest = ApprovalWorkflowStoreRequest::fromArray([...Utils::flatten($params)]);
+            $createdApprovalWorkflow = $this->service->store($approvalWorkflowStoreRequest);
             return Response::json(data: [], message: 'success')->send(201, [], true);
         }catch(\Throwable $th)
         {

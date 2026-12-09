@@ -12,15 +12,24 @@ declare(strict_types=1);
 
 namespace App\Modules\Users\DTOs;
 
+use Symfony\Component\Validator\Constraints as Assert;
 use App\Shared\Domain\DataTransferObjectInterface;
 
 final class UserStoreRequest implements DataTransferObjectInterface
 {
   public function __construct(
+    #[Assert\NotBlank(message: 'First name should not be blank')]
+    #[Assert\Type(type:'string')]
     public readonly string $firstname,
     public readonly ?string $surname,
+    #[Assert\NotBlank(message: 'Last name should not be blank')]
+    #[Assert\Type(type:'string')]
     public readonly string $lastname,
+    #[Assert\NotBlank(message: 'Username should not be blank')]
+    #[Assert\Type(type:'string')]
     public readonly ?string $username,
+    #[Assert\NotBlank(message: 'Email is mandatory, and should not be blank')]
+    #[Assert\Type(type:'string')]
     public readonly string $email,
     public readonly ?string $birthdate,
     public readonly ?string $locale,
@@ -31,7 +40,7 @@ final class UserStoreRequest implements DataTransferObjectInterface
     public readonly ?int $sexual_orientation_id,
     public readonly ?int $gender_id,
     public readonly ?int $ethnicity_id,
-    public readonly ?int $religion_id,    
+    public readonly ?int $religion_id,
     public readonly ?int $tenant_id,
     public readonly ?int $created_by,
     public readonly ?string $socialname,
@@ -43,6 +52,7 @@ final class UserStoreRequest implements DataTransferObjectInterface
     public readonly ?array $addresses,
     public readonly ?array $permissions,
     public readonly ?array $educations,
+    public readonly ?array $departments,
     public readonly ?array $avatar,
   ) {
 
@@ -82,6 +92,7 @@ final class UserStoreRequest implements DataTransferObjectInterface
       addresses: $data['addresses'] ?? null,
       permissions: $data['permissions'] ?? null,
       educations: $data['educations'] ?? $data['education'] ?? null,
+      departments: $data['departments'] ?? $data['department'] ?? null,
       avatar: $data['avatar'] ?? null
     );
   }

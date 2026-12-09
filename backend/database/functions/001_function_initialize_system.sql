@@ -878,17 +878,6 @@ VALUES (
               uuidv7(),
               1,
               null,
-              'Approvals',
-              'bi-check2-all',
-              'approvals',
-              0,
-              ARRAY ['approvals.view', 'approvals.create'],
-              null
-       ),
-       (
-              uuidv7(),
-              1,
-              null,
               'Approval Workflows',
               'bi-diagram-3',
               'approvals.workflows',
@@ -1051,7 +1040,7 @@ VALUES (
                      WHERE route = 'tenants'
               ),
               'List',
-              'bi-list',
+              'bi-buildings-fill',
               'tenants.index',
               1,
               ARRAY ['tenants.view'],
@@ -1066,7 +1055,7 @@ VALUES (
                      WHERE route = 'tenants'
               ),
               'Create',
-              'bi-plus',
+              'bi-building-fill-add',
               'tenants.create',
               2,
               ARRAY ['tenants.create'],
@@ -1111,7 +1100,7 @@ VALUES (
                      WHERE route = 'business'
               ),
               'List',
-              'bi-list',
+              'bi-buildings',
               'business.index',
               1,
               ARRAY ['business.view'],
@@ -1126,7 +1115,7 @@ VALUES (
                      WHERE route = 'business'
               ),
               'Create',
-              'bi-plus',
+              'bi-building-fill-add',
               'business.create',
               2,
               ARRAY ['business.create'],
@@ -1141,7 +1130,7 @@ VALUES (
                      WHERE route = 'suppliers'
               ),
               'List',
-              'bi-list',
+              'bi-boxes',
               'suppliers.index',
               1,
               ARRAY ['suppliers.view'],
@@ -1156,7 +1145,7 @@ VALUES (
                      WHERE route = 'suppliers'
               ),
               'Create',
-              'bi-plus',
+              'bi-box-seam-fill',
               'suppliers.create',
               2,
               ARRAY ['suppliers.create'],
@@ -1186,7 +1175,7 @@ VALUES (
                      WHERE route = 'products'
               ),
               'Create',
-              'bi-plus',
+              'bi-boxes',
               'products.create',
               2,
               ARRAY ['products.create'],
@@ -1201,7 +1190,7 @@ VALUES (
                      WHERE route = 'deliveries'
               ),
               'List',
-              'bi-list',
+              'bi-truck',
               'deliveries.index',
               1,
               ARRAY ['deliveries.view'],
@@ -1216,7 +1205,7 @@ VALUES (
                      WHERE route = 'deliveries'
               ),
               'Create',
-              'bi-plus',
+              'bi-truck-flatbed',
               'deliveries.create',
               2,
               ARRAY ['deliveries.create'],
@@ -1231,7 +1220,7 @@ VALUES (
                      WHERE route = 'orders'
               ),
               'List',
-              'bi-list',
+              'bi-cart-fill',
               'orders.index',
               1,
               ARRAY ['orders.view'],
@@ -1246,7 +1235,7 @@ VALUES (
                      WHERE route = 'orders'
               ),
               'Create',
-              'bi-plus',
+              'bi-cart-plus-fill',
               'orders.create',
               2,
               ARRAY ['orders.create'],
@@ -1366,7 +1355,7 @@ VALUES (
                      WHERE route = 'documents'
               ),
               'Create',
-              'bi-plus',
+              'bi-file-earmark-plus-fill',
               'documents.create',
               2,
               ARRAY ['documents.create'],
@@ -1453,39 +1442,9 @@ VALUES (
               (
                      SELECT id
                      FROM menus
-                     WHERE route = 'approvals'
-              ),
-              'List',
-              'bi-ui-checks',
-              'approvals.view',
-              5,
-              ARRAY ['approvals.view'],
-              null
-       ),
-       (
-              uuidv7(),
-              1,
-              (
-                     SELECT id
-                     FROM menus
-                     WHERE route = 'approvals'
-              ),
-              'New Approval',
-              'bi-check2-square',
-              'approvals.create',
-              5,
-              ARRAY ['approvals.create'],
-              null
-       ),
-       (
-              uuidv7(),
-              1,
-              (
-                     SELECT id
-                     FROM menus
                      WHERE route = 'approvals.workflows'
               ),
-              'List Approval Workflows',
+              'List',
               'bi-diagram-3',
               'approvals.workflow.view',
               5,
@@ -1500,8 +1459,8 @@ VALUES (
                      FROM menus
                      WHERE route = 'approvals.workflows'
               ),
-              'New Approval Workflow',
-              'bi-diagram-3-fill',
+              'Create',
+              'bi-node-plus-fill',
               'approvals.workflow.create',
               5,
               ARRAY ['approvals.workflow.create'],

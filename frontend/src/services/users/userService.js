@@ -56,6 +56,11 @@ const userService = {
     async unblock(uuid){
         const response = await api.put(`/users/unblock/${uuid}`, { withCredentials: true })
         return response.data
+    },
+    async fetchUserByDepartment(departments){
+
+      const response = await (departments !== null ? api.query(`/users/departments/${departments}`) : api.query(`/users/departments/`) )
+      return response.data
     }
 
 }

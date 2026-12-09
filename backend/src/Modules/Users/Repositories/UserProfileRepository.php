@@ -28,6 +28,7 @@ use App\Modules\Platform\Contacts\Models\Contacts;
 use App\Modules\Users\DTOs\UserCredentialsResponse;
 use App\Infrastructure\Redis\RedisConnectionFactory;
 use App\Modules\Platform\Addresses\Models\Addresses;
+use App\Modules\Users\DTOs\UsersByDepartmentResponse;
 
 final class UserProfileRepository extends BaseRepository
 {
@@ -61,7 +62,9 @@ final class UserProfileRepository extends BaseRepository
             (select array_agg(uc2.value) from contacts uc2 where uc2.type_id = 1 AND uc2.owner_type_id = 1 and uc2.owner_id = uc.id) "emails",
             (select array_agg(uc2.value) from contacts uc2 where uc2.type_id = 2 AND uc2.owner_type_id = 1 and uc2.owner_id = uc.id) "phones",
             (select array_agg(ua.address) from addresses ua where ua.owner_type_id = 1 and ua.owner_id = uc.id) "addresses",
-            b.fantasy_name as organization_name
+            b.fantasy_name as organization_name,
+            (SELECT EXISTS (SELECT ar.id from approval_requests ar where ar.owner_id = uc.id and ar.owner_type_id = uc.id)) as needs_approval,
+            (SELECT aps.code from approval_statuses aps inner join approval_requests ar on ar.owner_id = uc.id and ar.owner_type_id= uc.id and aps.id = ar.status_id) as approval_status
         ';
 
         $from = ' FROM user_credentials uc
@@ -380,5 +383,40 @@ final class UserProfileRepository extends BaseRepository
         }
 
         return Hydrator::hydrateMany(UserFullResponse::class, $user);
+    }
+
+    public function getUsersByDepartments(?array $departments): ?array{
+        $select = <<<SQL
+            select distinct uc.id, concat(up.firstname, ' ', up.lastname , ' (' ,uc.username, ') ') as name
+        SQL;
+
+        $from = <<<SQL
+            from user_credentials uc
+            inner join user_profile up on uc.id = up.user_id
+            left join organization_unit_members oum on oum.user_id = uc.id
+        SQL;
+
+        $where = ' WHERE 1 = 1 ';
+        $params = [];
+
+        if(isset($departments) && count($departments) > 0){
+            $where .= ' AND oum.organization_unit_id IN (';
+
+            $where .= trim(str_repeat('?,', count($departments)), ',');
+
+            $where .= ' ) AND oum.active = 1 and uc.active = 1';
+            $params = array_merge($params, $departments);
+        }
+
+        $users = $this->scopedQuery($select . $from . $where, $params, false);
+
+        if(!$users){
+            return null;
+        }
+
+        return [
+            'list' => Hydrator::hydrateMany(UsersByDepartmentResponse::class, $users),
+            'meta' => null
+        ];
     }
 }

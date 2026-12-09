@@ -5,16 +5,16 @@ import { useRoute, useRouter } from 'vue-router'
 import { useListing } from '@/composables/useListing'
 import { useReferencesStore } from '@/stores/references/referencesStore'
 import { useApprovalsStore } from '@/stores/approvals/approvalsStore'
-
-
 import { useUserStore } from '@/stores/users/userStore'
+import { useAuthStore } from '@/stores/authentication/authenticationStore'
+
 
 const route = useRoute();
 const storageBase = import.meta.env.VITE_API_URL
 const referencesStore = useReferencesStore()
 const approvalStore = useApprovalsStore()
-
 const userStore = useUserStore()
+const authStore = useAuthStore()
 
 const owner_uuid = route.params.owner_uuid
 const owner_type = route.params.owner_type
@@ -27,8 +27,9 @@ let fields = [
 ]
 
 
+console.log(authStore.sessionUser.tenants.includes('6'))
 
-const { items, loading, error, meta, load, clear } = useListing('/approvals/workflows' + (owner_uuid && owner_type ? (`owner/${owner_type}/${owner_uuid}`) : ''), 10)
+const { items, loading, error, meta, load, clear } = useListing('/approvals/workflows' + (owner_uuid && owner_type ? (`owner/${owner_type}/${owner_uuid}`) : ''), 5)
 
 
 const lastPage = computed(() => Math.max(1, Math.ceil(meta.total / meta.perPage)))
@@ -115,7 +116,7 @@ function activate(uuid) {
                 <table class="w-full text-sm">
                     <thead class="bg-zinc-200/60 dark:bg-zinc-700/40">
                         <tr class="font-semibold text-zinc-500 dark:text-zinc-400 text-xs text-left uppercase tracking-wide">
-                            <th class="px-4 py-3">#</th>
+                            <th class="px-4 py-3 w-[12px]">#</th>
                             <th class="px-4 py-3">Approval Workflow</th>
                             <th class="px-4 py-3">Details</th>
                             <th class="px-4 py-3">Actions</th>
@@ -123,7 +124,7 @@ function activate(uuid) {
                     </thead>
                     <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
                         <tr v-for="item in items" :key="item.id" class="hover:bg-zinc-200/50 dark:hover:bg-zinc-700/30 transition">
-                            <td class="px-4 py-3 text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
+                            <td class="px-4 py-3 w-[12px] text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
                                 {{ item.id }}
                             </td>
                             <td class="px-4 py-3">
@@ -131,20 +132,23 @@ function activate(uuid) {
                                     <p class="">
                                         {{ item.name }}
                                     </p>
+                                    <p class="flex flex-row items-start gap-3 font-medium">
+                                        <i class="bi bi-buildings-fill"></i><i class="font-medium"> {{ item.organization_name }}</i>
+                                    </p>
                                 </div>
                             </td>
 
                             <td>
                                 <p class="items-center rounded-full text-md">
                                     <b class="text-olive-wood-400">Organization:</b>
-                                    <i class="font-italic">{{ item.organization_name }}</i>
+
                                 </p>
-                                <span class="flex mb-2 rounded-full font-medium text-xs">
+                                <p class="flex gap-2 mb-2 font-medium text-xs">
                                     <b>Created by:</b>{{ item.created_by }}
-                                </span>
-                                <span class="flex mb-2 rounded-full font-medium text-xs" v-if="item.updated_by">
+                                </p>
+                                <p class="flex gap-2 mb-2 font-medium text-xs" v-if="item.updated_by">
                                     <b>Updated by:</b>{{ item.updated_by }}
-                                </span>
+                                </p>
                                 <span class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full font-medium text-xs" :class="item.active === 1
                                     ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400'
                                     : 'bg-zinc-200 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300'">
@@ -154,7 +158,7 @@ function activate(uuid) {
                             </td>
                             <td class="px-4 py-3 text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
                                 <div class="flex items-center gap-2">
-                                    <button v-if="item.active === 1" type="button" @click="deactivate(item.uuid)" class="text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 dark:text-zinc-400 hover:underline">
+                                    <button v-if="item.active === 1 && item.tenant_id == userStore?.sessionUser?.tenant_id" type="button" @click="deactivate(item.uuid)" class="text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 dark:text-zinc-400 hover:underline">
                                         <i class="bi bi-trash-fill"></i>
                                     </button>
                                     <button v-else type="button" @click="activate(item.uuid)" class="text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 dark:text-zinc-400 hover:underline">

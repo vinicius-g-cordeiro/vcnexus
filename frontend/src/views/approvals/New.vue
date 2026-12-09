@@ -108,7 +108,6 @@ async function handleCreate() {
 
         // send the tenant ID together with the payload, but do no trust the user input, always check on the backend for the currently logged tenant for the current user
         payload.append('tenant_id', tenant_id.value)
-        console.log(`workflow ${draft.workflow}`)
         appendToFormData(payload, 'workflow', draft.workflow)
 
 

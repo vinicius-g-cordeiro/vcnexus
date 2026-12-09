@@ -12,23 +12,32 @@ declare(strict_types=1);
 
 namespace App\Bootstrap\Routing;
 
-use ReflectionAttribute;
-use ReflectionMethod;
+use Redis;
+use ADOConnection;
 use ReflectionClass;
+use ReflectionMethod;
+use ReflectionAttribute;
 use ReflectionNamedType;
-use App\Shared\Http\FileRateLimiter;
+use App\Shared\Http\Request;
+use App\Shared\Http\Session;
 use App\Shared\Container\Container;
-use App\Shared\Http\{Request,  Session};
-use App\Infrastructure\Redis\RedisConnectionFactory;
+use App\Shared\Http\FileRateLimiter;
 use App\Shared\Http\Attributes\Route as RouteAttribute;
-use App\Shared\Http\Attributes\Middleware as MiddlewareAttribute;
 use App\Shared\Http\Attributes\RateLimit as RateLimitAttribute;
+use App\Shared\Http\Attributes\Middleware as MiddlewareAttribute;
 use App\Shared\Http\Attributes\Permission as PermissionAttribute;
-use App\Infrastructure\Database\{ConnectionProvider, ConnectionFactory};
-use App\Shared\Http\Interfaces\{RateLimiterInterface,MiddlewareInterface};
-use App\Shared\Http\Middleware\{RateLimitMiddleware,PermissionMiddleware};
-use App\Infrastructure\Database\RLS\{RoleContext, TenantContext, UserContext};
-use App\Bootstrap\Routing\Exceptions\{RouteNotFoundException, MethodNotAllowedException};
+use App\Infrastructure\Database\RLS\RoleContext;
+use App\Infrastructure\Database\RLS\UserContext;
+use App\Infrastructure\Database\ConnectionFactory;
+use App\Infrastructure\Database\RLS\TenantContext;
+use App\Infrastructure\Database\ConnectionProvider;
+use App\Shared\Http\Interfaces\MiddlewareInterface;
+use App\Shared\Http\Middleware\RateLimitMiddleware;
+use App\Infrastructure\Redis\RedisConnectionFactory;
+use App\Shared\Http\Interfaces\RateLimiterInterface;
+use App\Shared\Http\Middleware\PermissionMiddleware;
+use App\Bootstrap\Routing\Exceptions\RouteNotFoundException;
+use App\Bootstrap\Routing\Exceptions\MethodNotAllowedException;
 
 final class Router {
 
@@ -67,14 +76,14 @@ final class Router {
             new RedisConnectionFactory(),
         );
 
-        $this->container->bind(\ADOConnection::class, function () use ($connectionProvider, $request) {
+        $this->container->bind(ADOConnection::class, function () use ($connectionProvider, $request) {
             $tenant_id = $request->attribute('tenant_id');
             $user_id = $request->attribute('user_id');
             $roles = $request->attribute('roles');
             return $connectionProvider->get($tenant_id, $user_id, $roles);
         }, false);
 
-        $this->container->bind(\Redis::class, fn() => $connectionProvider->getRedis());
+        $this->container->bind(Redis::class, fn() => $connectionProvider->getRedis());
         $this->container->bind('tenant_id', fn() => (string)$request->attribute('tenant_id'));
         $this->container->bind('user_id', fn() => (string)$request->attribute('user_id'));
         $this->container->bind('roles', fn() => $request->attribute('roles'));
@@ -175,7 +184,6 @@ final class Router {
             throw new MethodNotAllowedException($method, $path, $allowedMethodsForPath);
         }
 
-
         throw new RouteNotFoundException($method, $path);
         return null;
     }
@@ -195,7 +203,6 @@ function runPipeline(array $route, Request $request) : mixed {
         $rateLimitMiddleware = new RateLimitMiddleware($this->rateLimiter, $route['rateLimit']->maxAttempts, $route['rateLimit']->decaySeconds);
         $pipeline = static fn(Request $request) : mixed => $rateLimitMiddleware->handle($request, $pipeline);
     }
-
 
     foreach($route['middlewareClasses'] as $class) {
         $middlewareClasses[] = $class instanceof ReflectionAttribute
@@ -241,7 +248,6 @@ function runPipeline(array $route, Request $request) : mixed {
         return $attributes===[] ? null : $attributes[0]->newInstance();
     }
 
-
     function resolvePermissions(array $attributes) : ?PermissionAttribute {
         return $attributes===[] ? null : $attributes[0]->newInstance();
     }
@@ -272,20 +278,23 @@ function runPipeline(array $route, Request $request) : mixed {
     *  @return array{0:string, 1: string[]}
     */
     private function compilePattern(string $path) : array {
-        $paramNames = [];
+    $paramNames = [];
 
-        $pattern = preg_replace_callback(
-            '#\{(\w+)\}#',
-            static function (array $matches) use (&$paramNames): string {
-                $paramNames[] = $matches[1];
-                return '(?P<' . $matches[1] . '>[^/]+)';
-            },
-            $path
-        );
+    $pattern = preg_replace_callback(
+        '#/?\{(\??)(\w+)\}#',
+        static function (array $matches) use (&$paramNames): string {
+            $isOptional = $matches[1] === '?';
+            $paramNames[] = $matches[2];
 
-        return ['#^' . $pattern . '$#', $paramNames];
+            return $isOptional
+                ? '(?:/(?P<' . $matches[2] . '>[^/]+))?'
+                : '/(?P<' . $matches[2] . '>[^/]+)';
+        },
+        $path
+    );
 
-    }
+    return ['#^' . $pattern . '$#', $paramNames];
+}
 
     private function joinPaths(string $base, string $path) : string {
         $joined = trim(trim($base, '/') . '/' . trim($path, '/'), '/');

@@ -35,9 +35,19 @@ final class ApprovalService extends BaseService
         return $approvalRequests;
     }
 
+    public function getPendingCounts(?QueryObjectInterface $queryObject = null) : ?array {
+        $approvalRequests = $this->repository->getPendingCounts();
+        return $approvalRequests;
+    }
+
     public function getApprovalTypeReferences(?QueryObjectInterface $queryObject = null) : ?array {
         $approvalTypeReferences = $this->repository->getApprovalTypeReferences($queryObject);
         return $approvalTypeReferences;
+    }
+
+    public function getApprovalTypes() : ?array {
+        $approvalTypes = $this->repository->getApprovalTypes();
+        return $approvalTypes;
     }
 
     public function getApprovalWorkflows(): ?array {

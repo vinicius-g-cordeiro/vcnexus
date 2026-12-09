@@ -38,7 +38,7 @@ final class ApprovalRequest implements DataTransferObjectInterface
             approvalId: isset($data['approvalId']) ? (int)$data['approvalId'] : null,
             owner_id: isset($data['owner_id']) ? (int)$data['owner_id'] : null,
             owner_type_id: isset($data['owner_type_id']) ? (int)$data['owner_type_id'] : null,
-            tenant_id: isseT($data['tenant_id']) ? (int)$data['tenant_id'] : null,
+            tenant_id: isset($data['tenant_id']) ? (int)$data['tenant_id'] : null,
             approvalStatus: isset($data['approvalStatus']) ? (int)$data['approvalStatus'] : null,
             reason: isset($data['reason']) ? (string)$data['reason'] : null,
             approvingRoles: isset($data['approvingRoles']) ? (array)$data['approvingRoles'] : null,

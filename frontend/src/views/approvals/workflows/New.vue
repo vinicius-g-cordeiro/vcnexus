@@ -20,9 +20,8 @@
                     <span>{{ submitError }}</span>
                 </div>
 
-                <WorkflowDetails v-show="selectedSection === 'details'" @update:modelValue="draft.workflow = $event" :ownerTypeIdOptions="ownerTypeOptions" />
-                <WorkflowPersonnel v-show="selectedSection === 'personnel'" @update:modelValue="draft.workflow = $event" :ownerTypeIdOptions="ownerTypeOptions" />
-
+                <WorkflowDetails v-show="selectedSection === 'details'" @update:modelValue="draft.details = $event" :ownerTypeIdOptions="ownerTypeOptions" />
+                <WorkflowPersonnel v-show="selectedSection === 'steps'" @update:modelValue="draft.steps = $event" :ownerTypeIdOptions="ownerTypeOptions" />
 
                 <div class="flex items-center gap-3 mt-6 max-w-2xl">
                     <button type="button" :disabled="submitting" @click="handleCreate" class="flex items-center gap-2 bg-zinc-900 hover:bg-zinc-700 dark:bg-zinc-100 dark:hover:bg-zinc-300 disabled:opacity-50 px-4 py-2 rounded-md font-medium text-white dark:text-zinc-900 text-sm transition-colors">
@@ -54,9 +53,9 @@ const tenantStore = useTenantStore()
 
 const ownerTypeOptions = computed(() => referencesStore.owner_types.map(t => ({ label: t.label, value: t.id })))
 const sections = ref([
-    { name: 'details', label: 'Details', required: false, icon: 'bi bi-check2-all'},
-    { name: 'personnel', label: 'Personnel', required: false, icon: 'bi bi-people'},
-    { name: 'workflow', label: 'Workflow', required: false, icon: 'bi bi-diagram-3'}
+    { name: 'details', label: 'Details', required: true, icon: 'bi bi-check2-all'},
+    { name: 'steps', label: 'Steps & Approvers', required: false, icon: 'bi bi-people'},
+    // { name: 'workflow', label: 'Workflow', required: false, icon: 'bi bi-diagram-3'}
 ])
 
 
@@ -68,10 +67,15 @@ const tenant_id = ref(null)
 const submitting = ref(false)
 const submitError = ref(null)
 const selectedSection = ref('details')
-const sectionComplete = ref([])
+const sectionComplete = computed(() => ({
+    details: !!(draft.details.name && draft.details.description && draft.details.owner_type_id),
+}))
+
+
 
 const draft = reactive({
-    workflow: {}
+    steps: {},
+    details: {}
 })
 
 function appendToFormData(formData, key, value) {
@@ -107,19 +111,31 @@ onMounted(async() => {
 async function handleCreate() {
     submitError.value = ''
     submitting.value = true
+
+    if (!sectionComplete.value.details) {
+        submitError.value = 'There are still informations on Details tab that are not filled'
+        selectedSection.value = 'details'
+        submitting.value = false
+        return false
+    }
+
     try {
         const payload = new FormData()
 
         // send the tenant ID together with the payload, but do no trust the user input, always check on the backend for the currently logged tenant for the current user
-        payload.append('tenant_id', tenant_id.value)
-        appendToFormData(payload, 'workflow', draft.workflow)
+        // payload.append('tenant_id', tenant_id.value)
+        appendToFormData(payload, 'steps', draft.steps)
+        appendToFormData(payload, 'details', draft.details)
 
-        const { uuid } = await approvalStore.createApprovalWorkflow(payload)
+        const response = await approvalStore.createApprovalWorkflow(payload)
 
-        if(uuid){
-            router.push({ name: 'approvals.workflow.view', params: { workflow_uuid: uuid } })
+        if(response){
+            router.push({ name: 'approvals.workflow.view'})
         }
     } catch (err) {
+
+        console.error(err)
+
         submitError.value = err?.response?.message ?? 'Failed to create workflow. Please check the required fields and try again.'
     } finally {
         submitting.value = false

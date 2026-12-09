@@ -12,6 +12,7 @@ const props = defineProps({
     name: { type: String, default: '' },
     id: { type: String, default: '' },
     classes: { type: String, default: '' },
+    help: { type: String, default: '' },
     options: { type: Array, required: true },
     multiple: { type: Boolean, default: false },
     closeOnSelect: { type: Boolean, default: true }
@@ -329,6 +330,9 @@ onBeforeUnmount(() => {
 
                 <span v-if="required" class="font-bold text-[0.3rem] text-tomato-500">
                     <i class="bi bi-asterisk"></i>
+                </span>
+                <span v-if="help" class="font-bold" :alt="help" :title="help">
+                    <i class="bi bi-info-circle-fill"></i>
                 </span>
             </template>
 

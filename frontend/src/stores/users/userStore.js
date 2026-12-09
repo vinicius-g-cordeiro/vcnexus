@@ -205,6 +205,20 @@ export const useUserStore = defineStore("users", {
       } finally {
         this.loading = false;
       }
+    },
+    async fetchUserByDepartment(departments) {
+      this.loading = true
+      this.error = null
+      try{
+        this.users = null
+        const response = await userService.fetchUserByDepartment(departments)
+        this.users = response.data.list
+        return response.data
+      }catch(error){
+        this.error = error.message
+      }finally{
+        this.loading = false
+      }
     }
   }
 });

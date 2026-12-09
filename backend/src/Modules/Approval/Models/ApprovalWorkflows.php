@@ -19,7 +19,6 @@ final class ApprovalWorkflows extends BaseModel
     public ?string $uuid;
     public ?int $active;
     public string $name;
-    public int $workflow_type_id;
     public int $owner_type_id;
     public ?int $created_by;
     public ?int $updated_by;
@@ -38,7 +37,6 @@ final class ApprovalWorkflows extends BaseModel
         $newObject->uuid = isset($data['uuid']) ? $data['uuid'] : null;
         $newObject->active = isset($data['active']) ? (int) $data['active'] : null;
         $newObject->name = isset($data['name']) ? $data['name'] : null;
-        $newObject->workflow_type_id = isset($data['workflow_type_id']) ? (int) $data['workflow_type_id'] : null;
         $newObject->owner_type_id = isset($data['owner_type_id']) ? (int) $data['owner_type_id'] : null;
         $newObject->created_by = isset($data['created_by']) ? (int) $data['created_by'] : null;
         $newObject->updated_by = isset($data['updated_by']) ? (int) $data['updated_by'] : null;

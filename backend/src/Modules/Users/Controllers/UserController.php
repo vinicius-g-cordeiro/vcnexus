@@ -37,13 +37,24 @@ final class UserController extends BaseController
         parent::__construct($request, $session);
     }
 
+    #[Route(methods: 'QUERY',path: '/')]
+    public function index() : ?Response {
+        try{
+            $userListRequest = UserListRequest::fromArray((array)$this->request->get());
+            $users = $this->service->index($userListRequest);
+            return Response::json(data: $users, message: 'success')->send(200, [], true);
+        }catch(\Throwable $th) {
+            throw $th;
+        }
+    }
+
     #[Route(methods: 'POST',path: '/')]
     public function store() : ?Response {
         try{
             /// @todo implement Idepodency key validation
             $post = (array)$this->request->params(); // But params is the one that is getting the information on this specific request, instead of the post
             // flat the array to one level
-            $post = Utils::flatten($post);
+            $post = Utils::flatten($post, ['departments', 'department', 'sector', 'team']);
 
             if(isset($post['contacts'])) {
                 $post['emails'] = $this->contactPerTypeSplitter($post['contacts'], '1');
@@ -94,17 +105,6 @@ final class UserController extends BaseController
         try{
             $user = $this->service->unblock($uuid);
             return Response::json(data: object(unblocked: $user), message: 'success')->send(200, [], true);
-        }catch(\Throwable $th) {
-            throw $th;
-        }
-    }
-
-    #[Route(methods: 'QUERY',path: '/')]
-    public function index() : ?Response {
-        try{
-            $userListRequest = UserListRequest::fromArray((array)$this->request->get());
-            $users = $this->service->index($userListRequest);
-            return Response::json(data: $users, message: 'success')->send(200, [], true);
         }catch(\Throwable $th) {
             throw $th;
         }
@@ -198,5 +198,15 @@ final class UserController extends BaseController
             }
         }
         return $contactInfo;
+    }
+
+    #[Route(methods: ['GET', 'QUERY'], path: '/departments/{?departments}')]
+    public function getUserByDepartment(?string $departments = null): ?Response {
+        if(isset($departments)){
+            $departments = explode(',', $departments);
+            array_map(function ($value) {return (int)$value; }, $departments);
+        }
+        $users = $this->service->getUsersByDepartments($departments);
+        return Response::json(data: $users, message: 'success')->send(200,[], true);
     }
 }

@@ -9,9 +9,9 @@
 
         <form @submit.prevent="handleSubmit" class="flex flex-col gap-4">
             <div class="gap-4 grid grid-cols-1 sm:grid-cols-2">
-                <Select v-model="form.department_ids" label="Departments" id="department_ids" placeholder="Select Department" :options="departmentOptions" multiple @change="handleDepartmentChange" />
-                <Select v-model="form.sector_ids" label="Sectors" name="sector_ids" :options="sectorOptions" placeholder="Select Sector" multiple />
-                <Select v-model="form.team_ids" label="Teams" name="team_ids" id="team_ids" :options="teamOptions" placeholder="Select Team" multiple />
+                <Select v-model="form.department" label="Departments" id="department_ids" placeholder="Select Department" :options="departmentOptions" multiple @change="handleDepartmentChange" />
+                <Select v-model="form.sector" label="Sectors" name="sector_ids" :options="sectorOptions" placeholder="Select Sector" multiple />
+                <Select v-model="form.team" label="Teams" name="team_ids" id="team_ids" :options="teamOptions" placeholder="Select Team" multiple />
             </div>
         </form>
     </div>
@@ -32,7 +32,7 @@ const referencesStore = useReferencesStore()
 const organizationsStore = useOrganizationsStore()
 
 const props = defineProps({
-    departments: { type: Array, default: () => [] }, // the user's current department assignments (edit mode)
+    departments: { type: [Array, Object], default: () => [] }, // the user's current department assignments (edit mode)
     mode: { type: String, default: 'edit' },
 })
 
@@ -59,10 +59,18 @@ const teamOptions = computed(() => {
     }))
 })
 const form = reactive({
-    department_ids: [],
-    sector_ids: [],
-    team_ids: []
+    department: [],
+    sector: [],
+    team: []
 })
+
+function seedFromDepartments(value){
+
+}
+
+watch(form, (val) => {
+        emit('update:modelValue', { ...val})
+    }, { deep: true })
 
 
 onMounted(async() => {
@@ -70,12 +78,12 @@ onMounted(async() => {
 })
 
 const handleDepartmentChange = async (selectedDepartments) => {
-    form.sector_ids = []
-    form.team_ids = []
+    form.sector = []
+    form.team = []
 
-    if (selectedDepartments.length > 0) {
-        await organizationsStore.fetchSectors([selectedDepartments])
-        await organizationsStore.fetchTeams([selectedDepartments])
+    if (form.department.length > 0) {
+        await organizationsStore.fetchSectors([form.department])
+        await organizationsStore.fetchTeams([form.department])
     }
 }
 

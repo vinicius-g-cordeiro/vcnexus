@@ -14,7 +14,7 @@ namespace App\Modules\Approval\Repositories;
 
 use App\Shared\Domain\BaseRepository;
 use App\Infrastructure\Database\Hydrator;
-use App\Modules\Approval\DTOs\ApprovalListRequest;
+use App\Modules\Approval\DTOs\ApprovalWorkflowListRequest;
 use App\Modules\Approval\DTOs\ApprovalWorkflowListResponse;
 
 final class ApprovalWorkflowRepository extends BaseRepository
@@ -25,18 +25,36 @@ final class ApprovalWorkflowRepository extends BaseRepository
         return 'approval_workflows';
     }
 
+    public function listWorkflowOptions(): ?array{
+        $select =<<<SQL
+                    SELECT distinct aw.id, aw.name, aw.uuid, aw.active,
+                        (SELECT uc.username FROM user_credentials uc WHERE uc.id = aw.created_by) AS created_by,
+                        (SELECT uc.username FROM user_credentials uc WHERE uc.id = aw.updated_by) AS updated_by,
+                        coalesce(b.fantasy_name, 'System') AS organization_name
+                    SQL;
+        $from = ' FROM approval_workflows aw
+                    LEFT JOIN business b ON b.tenant_id = aw.tenant_id';
+
+        $response = $this->scopedQuery($select . $from, [], false);
+
+        return [
+            'list' => Hydrator::hydrateMany(ApprovalWorkflowListResponse::class, $response['data']??$response??[]),
+            'meta' => $response['meta']??[],
+        ];
+    }
+
     /**
      * @throws \Exception
      * @param mixed $parameters
      * @return []|null
      */
-    public function list(?ApprovalListRequest $parameters = null): ?array
+    public function list(?ApprovalWorkflowListRequest $parameters = null): ?array
     {
         $select =<<<SQL
-                    SELECT aw.name, aw.id, aw.uuid, aw.active,
+                    SELECT distinct aw.id, aw.name, aw.uuid, aw.active,
                         (SELECT uc.username FROM user_credentials uc WHERE uc.id = aw.created_by) AS created_by,
                         (SELECT uc.username FROM user_credentials uc WHERE uc.id = aw.updated_by) AS updated_by,
-                        NULLIF('System',b.fantasy_name ) AS organization_name
+                        coalesce(b.fantasy_name, 'System') AS organization_name
                     SQL;
         $from = ' FROM approval_workflows aw
                     LEFT JOIN business b ON b.tenant_id = aw.tenant_id';
@@ -58,6 +76,11 @@ final class ApprovalWorkflowRepository extends BaseRepository
         if(isset($parameters->active) && $parameters->active !== '') {
             $where .= ' AND aw.active = ?';
             $params[] = $parameters->active;
+        }
+
+        if(isset($this->tenant_id) && $this->tenant_id !== '') {
+            $where .= ' AND (aw.tenant_id = ? or aw.tenant_id is null)';
+            $params[] = $this->tenant_id;
         }
 
         $order = ' ';

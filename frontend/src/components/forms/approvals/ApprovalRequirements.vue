@@ -33,7 +33,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue'])
 const referencesStore = useReferencesStore()
 const approvalsStore = useApprovalsStore()
-const approvalWorkflowOptions = computed(() => approvalsStore.approvalWorkflows?.map(t => ({ label: t.name, value: t.id})))
+const approvalWorkflowOptions = computed(() => approvalsStore.approvalWorkflowOptions?.map(t => ({ label: t.name, value: t.id})))
 
 const form = reactive({
     owner_type_id: '',
@@ -41,7 +41,7 @@ const form = reactive({
 })
 
 onMounted(async () => {
-    await approvalsStore.fetchApprovalWorkflows()
+    await approvalsStore.fetchApprovalWorkflowOptions()
 })
 
 

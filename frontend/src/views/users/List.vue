@@ -198,6 +198,14 @@ async function unblock(uuid) {
                                     <span class="inline-flex px-2.5 py-0.5 rounded-full font-medium text-xs" v-if="item.blocked === 1" :class="item.blocked === 1 ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400' : 'bg-zinc-200 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300'">
                                         {{ item.blocked === 1 ? 'Blocked' : 'Not Blocked' }}
                                     </span>
+                                    <div class="flex items-center gap-2" v-if="item.needs_approval">
+                                        <span class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full font-medium text-xs" :class="item.approval_status === 'pending'
+                                            ? 'bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-400'
+                                            : 'bg-emerald-200 text-emerald-600 dark:bg-emerald-700 dark:text-emerald-300'">
+                                            <span class="rounded-full w-1.5 h-1.5" :class="item.approval_status === 'pending' ? 'bg-orange-500' : 'bg-green-400'"></span>
+                                            {{ item.approval_status === 'pending' ? 'Pending Approval' : 'Approval Accepted' }}
+                                        </span>
+                                    </div>
                                 </div>
 
                             </td>

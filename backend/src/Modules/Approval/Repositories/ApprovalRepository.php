@@ -14,6 +14,7 @@ namespace App\Modules\Approval\Repositories;
 
 use App\Shared\Domain\BaseRepository;
 use App\Infrastructure\Database\Hydrator;
+use App\Modules\Approval\Models\ApprovalTypes;
 use App\Modules\Approval\DTOs\ApprovalListRequest;
 use App\Modules\Approval\Models\ApprovalWorkflows;
 use App\Modules\Approval\DTOs\ApprovalListResponse;
@@ -58,6 +59,16 @@ final class ApprovalRepository extends BaseRepository
         if(isset($parameters->active) && $parameters->active !== '') {
             $where .= ' AND a.active = ?';
             $params[] = $parameters->active;
+        }
+
+        if(isset($parameters->approval_statuses) && $parameters->approval_statuses !== ''){
+            $where .= ' AND aps.id = ?';
+            $params[] = $parameters->approval_statuses;
+        }
+
+        if(isset($this->tenant_id) && $this->tenant_id !== null){
+            $where .= ' AND (a.tenant_id = ? or a.tenant_id is null)';
+            $params[] = $this->tenant_id;
         }
 
         $order = ' ';
@@ -186,6 +197,63 @@ final class ApprovalRepository extends BaseRepository
             'list' => $resul??[],
             'meta' => $response['meta']??[],
         ];
+    }
+
+    /**
+     * @throws \Exception
+     * @return []|null
+     */
+    public function getApprovalTypes(): ?array
+    {
+
+        $select = <<<SQL
+        SELECT  at.id, at.uuid, at.active, at.code, at.label, at.description
+        SQL;
+
+        $from = ' FROM approval_types at ';
+
+        $where = ' WHERE 1 = 1 ';
+        $params = [];
+
+        $order = ' ';
+
+        $response = $this->scopedQuery(
+            $select . $from . $where . $order,
+            $params,
+            false
+        );
+
+        return [
+            'list' => Hydrator::hydrateMany(ApprovalTypes::class, $response) ?? [],
+            'meta' => $response['meta']??[],
+        ];
+    }
+
+    /**
+     * @throws \Exception
+     * @return []|null
+     */
+    public function getPendingCounts(): ?array
+    {
+
+        $select = <<<SQL
+        SELECT ot.name AS owner_type_code, COUNT(*) AS cnt
+        FROM approval_requests ar
+        JOIN ownable_types ot ON ot.id = ar.owner_type_id
+        JOIN approval_statuses aps ON aps.id = ar.status_id
+        WHERE aps.code = 'pending'
+        GROUP BY ot.name;
+        SQL;
+
+        $params = [];
+
+        $response = $this->scopedQuery(
+            $select,
+            $params,
+            false
+        );
+
+       return $response;
     }
 
 }

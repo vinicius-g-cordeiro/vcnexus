@@ -17,6 +17,9 @@ export const useApprovalsStore = defineStore("approvals", {
     approvals: [],
     references: [],
     approvalWorkflows: [],
+    approvalTypes: [],
+    approvalWorkflowOptions: [],
+    pendingApprovals: [],
   }),
   actions: {
     async fetchAllApprovals(params) {
@@ -72,12 +75,63 @@ export const useApprovalsStore = defineStore("approvals", {
         this.loading = false;
       }
     },
+    async fetchApprovalTypes(){
+      this.loading = true
+      this.error =null
+      try{
+        const response = await approvalsService.fetchApprovalTypes()
+        this.approvalTypes = response.data.list
+        return true
+      }catch(error){
+        this.error = error.message;
+      } finally {
+        this.loading = false;
+      }
+    },
     async fetchApprovalWorkflows() {
       this.error = null
       this.loading = true
       try{
         const response = await approvalsService.fetchApprovalWorkflows()
         this.approvalWorkflows = response.data.list
+        return true
+      }catch(error){
+        this.error = error.message
+      }finally{
+        this.loading = false
+      }
+    },
+    async fetchApprovalWorkflowOptions() {
+      this.error = null
+      this.loading = true
+      try{
+        const response = await approvalsService.fetchApprovalWorkflowOptions()
+        this.approvalWorkflowOptions = response.data.list
+        return true
+      }catch(error){
+        this.error = error.message
+      }finally{
+        this.loading = false
+      }
+    },
+    async createApprovalWorkflow(payload){
+      this.error =null
+      this.loading = true
+      try{
+        const response = await approvalsService.createApprovalWorkflow(payload)
+        return true
+      }catch(error){
+        this.error = error.message
+      }finally{
+        this.loading = false
+      }
+    },
+    async fetchApprovalPendingCounts() {
+      this.error =null
+      this.loading = true
+      try{
+        const response = await approvalsService.fetchApprovalPendingCounts()
+        this.pendingApprovals = response.data
         return true
       }catch(error){
         this.error = error.message

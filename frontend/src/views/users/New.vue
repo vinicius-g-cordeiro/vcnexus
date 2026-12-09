@@ -106,7 +106,7 @@ const sectionComplete = computed(() => ({
     credentials: !!(draft.credentials.email && draft.credentials.password && draft.credentials.username),
     roles: draft.roles.length > 0,
     permissions: draft.permissions.length > 0,
-    departments: draft.departments.length > 0,
+    departments: true,
     addresses: draft.addresses.length > 0,
     contacts: draft.contacts.length > 0,
     consents: draft.consents.length > 0,
@@ -187,14 +187,13 @@ async function handleCreate() {
         appendToFormData(payload, 'contacts', draft.contacts)
         appendToFormData(payload, 'consents', draft.consents)
         appendToFormData(payload, 'sensitive', draft.sensitive)
-        appendToFormData(payload, 'departments', draft.departments.map(d => d.id))
+        appendToFormData(payload, 'departments', draft.departments)
 
         if (draft.education) {
             appendToFormData(payload, 'education', draft.education)
         }
 
         if (draft.profile.avatarFile) payload.append('avatar', draft.profile.avatarFile)
-
         const { uuid } = await userStore.createUser(payload)
         if(uuid){
             router.push({ name: 'users.view'})

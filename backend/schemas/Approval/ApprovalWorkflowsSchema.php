@@ -33,10 +33,6 @@ final class ApprovalWorkflowsSchema extends AbstractSchema
 
     #[Column(type: 'bigint')]
     #[Nullable(nullable: false)]
-    public ?int $workflow_type_id;
-
-    #[Column(type: 'bigint')]
-    #[Nullable(nullable: false)]
     public ?int $owner_type_id;
 
 }

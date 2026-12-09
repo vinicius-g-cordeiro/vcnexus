@@ -23,8 +23,9 @@ const filters = ref({})
 
 let fields = [
     { name: 'search', label: 'Search', type: 'text', placeholder: 'Search by name, tags, number, owner ', classes: 'lg:col-span-2' },
-    { name: 'status', label: 'Active Status', type: 'select', default: null , options: [{ value: '1', label: 'Active' }, { value: '0', label: 'Inactive' }] },
+    { name: 'active', label: 'Active Status', type: 'select', default: null , options: [{ value: '1', label: 'Active' }, { value: '0', label: 'Inactive' }] },
     { name: 'approval_statuses', label: 'Approval Statuses', type: 'select', default: null , options: [] },
+    { name: 'created_at', label: 'Created At', type: 'date', default: null}
 ]
 
 
