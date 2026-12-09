@@ -25,6 +25,7 @@ use App\Modules\Documents\DTOs\DocumentStoreDatabaseContext;
 final class DocumentsService extends BaseService
 {
     private const DOCUMENTS_UPLOAD_PATH = '/var/www/storage/upload/documents/';
+    private const DELETED_DOCUMENTS_UPLOAD_PATH = '/var/www/storage/upload/deleted/documents/';
     private const DOCUMENTS_STORAGE_PATH = '/storage/upload/documents/';
 
     public function __construct(ADOConnection $db, ?string $tenant_id, ?string $user_id, ?array $roles, private DocumentsRepository $documentsRepository, private ApprovalService $approvalService) {
@@ -93,6 +94,46 @@ final class DocumentsService extends BaseService
         });
 
         return $documentWasSaved;
+    }
+
+    public function delete(?string $documentId): ?bool{
+        $document = $this->documentsRepository->find(table_id: $documentId, columns: ['id', 'uuid', 'active', 'path', 'name', 'type_id']);
+
+        if ($document === null) {
+            throw new \Exception('Failed to find document on database!');
+        }
+
+        /// @todo mark the file for delete after n days...
+
+        // Deactive the file on the database
+        $response = $this->documentsRepository->deactivate($documentId, 'documents', true);
+        $docType = $this->documentsRepository->getDocumentTypeNameById((int)$document['type_id']);
+        if (!$docType) {
+            throw new \Exception('Invalid document type ID: ' . $document['type_id']);
+        }
+
+        $movedFile = Files::move_file(file: $document['path'], previous_path: self::DOCUMENTS_UPLOAD_PATH . $docType . '/', path: self::DELETED_DOCUMENTS_UPLOAD_PATH . $docType . '/');
+
+        return $response;
+    }
+
+    public function activate(?string $documentId): ?bool{
+        $document = $this->documentsRepository->find(table_id: $documentId, columns: ['id', 'uuid', 'active', 'path', 'name', 'type_id']);
+
+        if ($document === null) {
+            throw new \Exception('Failed to find document on database!');
+        }
+
+        // Active the file on the database
+        $response = $this->documentsRepository->activate($documentId, 'documents');
+        $docType = $this->documentsRepository->getDocumentTypeNameById((int)$document['type_id']);
+        if (!$docType) {
+            throw new \Exception('Invalid document type ID: ' . $document['type_id']);
+        }
+
+        $movedFile = Files::move_file(file: $document['path'], previous_path: self::DELETED_DOCUMENTS_UPLOAD_PATH . $docType . '/', path: self::DOCUMENTS_UPLOAD_PATH . $docType . '/');
+
+        return $response;
     }
 
     public function getOwnerDocuments(?string $ownerType = null, ?string $ownerUuid = null) : ?array {

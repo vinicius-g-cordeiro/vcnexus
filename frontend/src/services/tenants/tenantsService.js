@@ -44,6 +44,14 @@ const tenantService = {
     async fetchCurrentTenant() {
       const response = await api.get(`/tenants/current/`, { withCredentials: true })
       return response.data
+    },
+    async fetchCurrentTenantInfo() {
+      const response = await api.get(`/tenants/current/info`, { withCredentials: true })
+      return response.data
+    },
+    async fetchTenantBranding() {
+      const response = await api.get(`/tenants/current/branding`, { withCredentials: true })
+      return response.data
     }
 };
 

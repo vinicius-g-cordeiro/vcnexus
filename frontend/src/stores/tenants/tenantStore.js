@@ -18,6 +18,8 @@ export const useTenantStore = defineStore("tenants", {
     organization: null,
     loading: false,
     error: null,
+    currentTenant: null,
+    tenantBranding: null,
   }),
 
   actions: {
@@ -27,6 +29,32 @@ export const useTenantStore = defineStore("tenants", {
       try {
         const response = await tenantsService.fetchCurrentTenant();
         this.tenantId = response.data.tenant_id;
+        return true;
+      } catch (e) {
+        this.error = e.message;
+      } finally {
+        this.loading = false;
+      }
+    },
+    async fetchCurrentTenantInfo() {
+      this.loading = true;
+      this.error = null;
+      try {
+        const response = await tenantsService.fetchCurrentTenantInfo();
+        this.currentTenant = response.data;
+        return true;
+      } catch (e) {
+        this.error = e.message;
+      } finally {
+        this.loading = false;
+      }
+    },
+    async fetchTenantBranding() {
+      this.loading = true;
+      this.error = null;
+      try {
+        const response = await tenantsService.fetchTenantBranding();
+        this.tenantBranding = response.data;
         return true;
       } catch (e) {
         this.error = e.message;

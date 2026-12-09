@@ -54,7 +54,7 @@ final class ApprovalWorkflowService extends BaseService
             $nowDate = new DateTime('now');
             $nowDate->format('Y-m-dT:H:i:s');
 
-            $storeApprovalWorkflow = $this->repository->store(ApprovalWorkflows::fromArray(['created_by' => $this->user_id, 'created_at' => $nowDate, ...$approvalContext]));
+            $storeApprovalWorkflow = $this->repository->store(ApprovalWorkflows::fromArray(['created_by' => $this->user_id, 'created_at' => $nowDate, ...$approvalContext, 'tenant_id' => $this->tenant_id]));
 
             $stored = array_map(function($value) use ($context, $storeApprovalWorkflow) {
                 $workflow_id = $storeApprovalWorkflow->id;
@@ -80,4 +80,48 @@ final class ApprovalWorkflowService extends BaseService
 
         return $storeApprovalWorkflow;
     }
+
+    public function delete(?string $workflow_id): ?bool{
+        $workflow = $this->repository->find(table_id: $workflow_id, columns: ['id', 'uuid', 'active', 'name']);
+
+        if ($workflow === null) {
+            throw new \Exception('Failed to find workflow on database!');
+        }
+
+        // Deactive the record on database
+        $response = $this->repository->deactivate($workflow_id, 'approval_workflows', false);
+
+        if(isset($workflow, $workflow['id']) ){
+            // find and deactive the workflow steps
+            $workflow_steps = $this->repository->findWorkflowSteps($workflow['id']);
+
+            $resp = array_map(function($workflow_step) {
+                return $this->repository->deactivate($workflow_step->uuid, 'approval_workflow_steps', false);
+            }, $workflow_steps['list']);
+
+        }
+        return $response;
+    }
+
+    public function activate(?string $workflow_id): ?bool{
+        $workflow = $this->repository->find(table_id: $workflow_id, columns: ['id', 'uuid', 'active', 'name']);
+
+        if ($workflow === null) {
+            throw new \Exception('Failed to find workflow on database!');
+        }
+
+        // Active the record on database
+        $response = $this->repository->activate($workflow_id, 'approval_workflows');
+
+        if(isset($workflow, $workflow['id']) ){
+            // find and active the workflow steps
+            $workflow_steps = $this->repository->findWorkflowSteps($workflow['id']);
+
+            $resp = array_map(function($workflow_step) {
+                return $this->repository->activate($workflow_step->uuid, 'approval_workflow_steps');
+            }, $workflow_steps['list']);
+        }
+        return $response;
+    }
+
 }

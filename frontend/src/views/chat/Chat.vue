@@ -416,16 +416,10 @@ async function loadUsers() {
     try {
         const ok = await chatStore.users();
         if (!ok) {
-            throw new Error(
-                'Unable to load chat users.'
-            )
+            throw new Error('Unable to load chat users.')
         }
         const data = chatStore.usersData
-        users.value = data.filter(
-            user =>
-                Number(user.id) !==
-                Number(authStore.sessionUser.id)
-        )
+        users.value = data.filter(user => Number(user.id) !== Number(authStore.sessionUser.id))
     } catch (error) {
         console.error(
             'Unable to load chat users:',
@@ -454,7 +448,8 @@ const toggleChat = (event) => {
 </script>
 
 <template>
-    <main class="right-6 bottom-6 fixed flex flex-col bg-white dark:bg-zinc-900 shadow-2xl border border-zinc-200 dark:border-zinc-700 rounded-2xl w-[34rem] max-w-[calc(100vw-2rem)] h-[34rem] max-h-[calc(100vh-3rem)] overflow-hidden">
+    <main
+        class="right-6 bottom-6 fixed flex flex-col bg-white dark:bg-zinc-900 shadow-2xl border border-zinc-200 dark:border-zinc-700 rounded-2xl w-[34rem] max-w-[calc(100vw-2rem)] h-[34rem] max-h-[calc(100vh-3rem)] overflow-hidden">
         <header class="flex flex-row justify-between items-center bg-olive-wood-500 px-4 py-3 text-white">
             <div class="flex flex-row items-center gap-2">
                 <i class="text-lg bi bi-chat-dots-fill"></i>
@@ -464,47 +459,62 @@ const toggleChat = (event) => {
                     {{ status }}
                 </span>
             </div>
-            <button type="button" @click="toggleChat" class="flex justify-center items-center hover:bg-white/15 rounded-lg w-8 h-8 transition" aria-label="Minimize chat">
+            <button type="button" @click="toggleChat"
+                class="flex justify-center items-center hover:bg-white/15 rounded-lg w-8 h-8 transition"
+                aria-label="Minimize chat">
                 <i class="bi bi-dash-lg"></i>
             </button>
         </header>
 
         <section class="flex flex-row flex-1 min-h-0">
-            <aside class="flex flex-col bg-zinc-50 dark:bg-zinc-800/60 border-zinc-200 dark:border-zinc-700 border-r w-2/5 sm:w-1/3 overflow-y-auto">
+            <aside
+                class="flex flex-col bg-zinc-50 dark:bg-zinc-800/60 border-zinc-200 dark:border-zinc-700 border-r w-2/5 sm:w-1/3 overflow-y-auto">
                 <div v-if="users.length === 0" class="p-4 text-zinc-500 dark:text-zinc-400 text-sm text-center">
                     No users available.
                 </div>
 
-                <button v-for="user in users" :key="user.id" type="button" @click="changeConversation(user)" class="flex flex-row items-center gap-3 px-3 py-2.5 border-zinc-200 dark:border-zinc-700/60 border-b text-left transition" :class="selectedChat?.id === user.id
-                    ? 'bg-olive-wood-500/10 dark:bg-olive-wood-500/20'
-                    : 'hover:bg-zinc-100 dark:hover:bg-zinc-700/50'">
+                <button v-for="user in users" :key="user.id" type="button" @click="changeConversation(user)"  class="flex flex-row items-center gap-3 px-3 py-2.5 border-zinc-200 dark:border-zinc-700/60 border-b text-left transition"
+                    :class="selectedChat?.id === user.id ? 'bg-olive-wood-500/10 dark:bg-olive-wood-500/20' : 'hover:bg-zinc-100 dark:hover:bg-zinc-700/50'">
                     <div class="relative shrink-0">
-                        <img v-if="user?.avatar" :src="`${storageBase}/storage/users/avatars/${user?.avatar}`" loading="lazy" class="rounded-full w-8 h-8 object-cover" alt="avatar" />
-                        <span v-else class="flex justify-center items-center bg-zinc-300 dark:bg-zinc-600 rounded-full w-9 h-9 text-zinc-600 dark:text-zinc-300 text-sm">
+                        <img v-if="user?.avatar" :src="`${storageBase}/storage/users/avatars/${user?.avatar}`"
+                            loading="lazy" class="rounded-full w-8 h-8 object-cover" alt="avatar" />
+                        <span v-else
+                            class="flex justify-center items-center bg-zinc-300 dark:bg-zinc-600 rounded-full w-9 h-9 text-zinc-600 dark:text-zinc-300 text-sm">
                             <i class="bi bi-person-fill"></i>
                         </span>
-                        <span class="right-0 bottom-0 absolute border-2 border-zinc-50 dark:border-zinc-800 rounded-full w-3 h-3" :class="{
-                            'bg-emerald-500': user.online_status === 1,
-                            'bg-orange-400': user.online_status === 2,
-                            'bg-red-500': user.online_status === 3,
-                            'bg-zinc-400': ![1, 2, 3].includes(user.online_status)
-                        }"></span>
+                        <span
+                            class="right-0 bottom-0 absolute border-2 border-zinc-50 dark:border-zinc-800 rounded-full w-3 h-3"
+                            :class="{
+                                'bg-emerald-500': user.online_status === 1,
+                                'bg-orange-400': user.online_status === 2,
+                                'bg-red-500': user.online_status === 3,
+                                'bg-zinc-400': ![1, 2, 3].includes(user.online_status)
+                            }"></span>
                     </div>
-                    <span class="font-medium text-zinc-800 dark:text-zinc-100 text-sm truncate">
-                        {{ user.name }} {{ user.surname }}
-                    </span>
+                    <div class="flex flex-col">
+                        <span class="font-medium text-zinc-800 dark:text-zinc-100 text-sm truncate" :title=" user.name + ' ' +  user.surname + ' (' + user.username + ') '">
+                            {{ user.name }} {{ user.surname }} ({{ user.username }})
+                        </span>
+                        <p class="font-light text-zinc-800 dark:text-zinc-100 text-xs truncate" :title="user.last_message">
+                            {{ user.last_message }}
+                        </p>
+                    </div>
                 </button>
             </aside>
 
             <div class="flex flex-col flex-1 min-w-0">
-                <div v-if="selectedChat" class="flex flex-row items-center gap-3 px-4 py-2.5 border-zinc-200 dark:border-zinc-700 border-b">
-                    <img v-if="selectedChat?.avatar" :src="`${storageBase}/storage/users/avatars/${selectedChat?.avatar}`" loading="lazy" class="rounded-full w-8 h-8 object-cover" alt="avatar" />
-                    <span v-else class="flex justify-center items-center bg-zinc-300 dark:bg-zinc-600 rounded-full w-9 h-9 text-zinc-600 dark:text-zinc-300 text-sm">
+                <div v-if="selectedChat"
+                    class="flex flex-row items-center gap-3 px-4 py-2.5 border-zinc-200 dark:border-zinc-700 border-b">
+                    <img v-if="selectedChat?.avatar"
+                        :src="`${storageBase}/storage/users/avatars/${selectedChat?.avatar}`" loading="lazy"
+                        class="rounded-full w-8 h-8 object-cover" alt="avatar" />
+                    <span v-else
+                        class="flex justify-center items-center bg-zinc-300 dark:bg-zinc-600 rounded-full w-9 h-9 text-zinc-600 dark:text-zinc-300 text-sm">
                         <i class="bi bi-person-fill"></i>
                     </span>
                     <div class="flex flex-col min-w-0">
                         <strong class="font-semibold text-zinc-900 dark:text-zinc-100 text-sm truncate">
-                            {{ selectedChat.name }} {{ selectedChat.surname }} {{ selectedChat.username }} {{ selectedChat.id === authStore.sessionUser.id ? '(You)' : '' }}
+                            {{ selectedChat.name }} {{ selectedChat.surname }}
                             <p class="text-zinc-500 dark:text-zinc-400 text-xs truncate">
                                 @{{ selectedChat.username }}
                             </p>
@@ -524,29 +534,36 @@ const toggleChat = (event) => {
                     </div>
                 </div>
 
-                <div v-else class="flex flex-col flex-1 justify-center items-center gap-2 text-zinc-400 dark:text-zinc-500">
+                <div v-else
+                    class="flex flex-col flex-1 justify-center items-center gap-2 text-zinc-400 dark:text-zinc-500">
                     <i class="text-4xl bi bi-chat-square-text"></i>
                     <p class="text-sm">Select a user to start chatting.</p>
                 </div>
 
                 <div v-if="selectedChat" class="relative flex flex-col flex-1 bg-zinc-50 dark:bg-zinc-950/40 min-h-0">
-                    <div ref="chatContainerRef" @scroll="handleMessageScroll" class="flex flex-col flex-1 gap-2 p-4 overflow-y-auto">
-                        <div v-if="loadingConversation" class="py-4 text-zinc-500 dark:text-zinc-400 text-sm text-center">
+                    <div ref="chatContainerRef" @scroll="handleMessageScroll"
+                        class="flex flex-col flex-1 gap-2 p-4 overflow-y-auto">
+                        <div v-if="loadingConversation"
+                            class="py-4 text-zinc-500 dark:text-zinc-400 text-sm text-center">
                             Loading conversation...
                         </div>
-                        <div v-else-if="messages.length === 0" class="py-4 text-zinc-500 dark:text-zinc-400 text-sm text-center">
+                        <div v-else-if="messages.length === 0"
+                            class="py-4 text-zinc-500 dark:text-zinc-400 text-sm text-center">
                             No messages yet. Say hi.
                         </div>
 
                         <ul class="flex flex-col gap-1.5">
-                            <li v-for="item in messages" :key="item.id ?? `${item.createdAt}-${item.content}`" class="flex flex-col shadow-sm px-3.5 py-2 rounded-2xl max-w-[80%] text-sm break-words whitespace-pre-wrap" :class="{
-                                'self-end rounded-br-md bg-olive-wood-500 text-white':
-                                    Number(item.userId) === Number(authStore.sessionUser.id),
-                                'self-start rounded-bl-md bg-white dark:bg-zinc-700 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-600':
-                                    Number(item.userId) !== Number(authStore.sessionUser.id)
-                            }">
+                            <li v-for="item in messages" :key="item.id ?? `${item.createdAt}-${item.content}`"
+                                class="flex flex-col shadow-sm px-3.5 py-2 rounded-2xl max-w-[80%] text-sm break-words whitespace-pre-wrap"
+                                :class="{
+                                    'self-end rounded-br-md bg-olive-wood-500 text-white':
+                                        Number(item.userId) === Number(authStore.sessionUser.id),
+                                    'self-start rounded-bl-md bg-white dark:bg-zinc-700 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-600':
+                                        Number(item.userId) !== Number(authStore.sessionUser.id)
+                                }">
                                 <template v-if="item.type === 'audio'">
-                                    <audio controls preload="metadata" :src="item.content" class="w-56 max-w-full h-10"></audio>
+                                    <audio controls preload="metadata" :src="item.content"
+                                        class="w-56 max-w-full h-10"></audio>
                                 </template>
                                 <template v-else>
                                     {{ item.content }}
@@ -555,44 +572,57 @@ const toggleChat = (event) => {
                         </ul>
                     </div>
 
-                    <button v-if="showScrollToBottom" type="button" @click="scrollToBottom()" class="right-4 bottom-3 absolute flex justify-center items-center bg-zinc-800 hover:bg-zinc-700 dark:bg-zinc-600 dark:hover:bg-zinc-500 shadow-lg rounded-full w-9 h-9 text-white transition" aria-label="Scroll to bottom">
+                    <button v-if="showScrollToBottom" type="button" @click="scrollToBottom()"
+                        class="right-4 bottom-3 absolute flex justify-center items-center bg-zinc-800 hover:bg-zinc-700 dark:bg-zinc-600 dark:hover:bg-zinc-500 shadow-lg rounded-full w-9 h-9 text-white transition"
+                        aria-label="Scroll to bottom">
                         <i class="bi bi-arrow-down"></i>
                     </button>
                 </div>
 
-                <form v-if="selectedChat" @submit.prevent="sendMessage" class="flex flex-row items-end gap-2 bg-white dark:bg-zinc-900 p-3 border-zinc-200 dark:border-zinc-700 border-t">
-                    <textarea v-model="message" id="message" rows="1" class="flex-1 bg-zinc-100 dark:bg-zinc-800 disabled:opacity-50 px-3.5 py-2.5 rounded-2xl outline-none focus:ring-2 focus:ring-olive-wood-500/50 min-w-0 max-h-28 dark:text-zinc-100 text-sm resize-none placeholder-zinc-400" placeholder="Type a message..." :disabled="!connected ||
-                        !currentRoomId ||
-                        loadingConversation ||
-                        !isMicrophoneAccessible
-                        " @keydown.exact.enter="sendMessage" @keydown.enter.exact.prevent></textarea>
+                <form v-if="selectedChat" @submit.prevent="sendMessage"
+                    class="flex flex-row items-end gap-2 bg-white dark:bg-zinc-900 p-3 border-zinc-200 dark:border-zinc-700 border-t">
+                    <textarea v-model="message" id="message" rows="1"
+                        class="flex-1 bg-zinc-100 dark:bg-zinc-800 disabled:opacity-50 px-3.5 py-2.5 rounded-2xl outline-none focus:ring-2 focus:ring-olive-wood-500/50 min-w-0 max-h-28 dark:text-zinc-100 text-sm resize-none placeholder-zinc-400"
+                        placeholder="Type a message..." :disabled="!connected ||
+                            !currentRoomId ||
+                            loadingConversation ||
+                            !isMicrophoneAccessible
+                            " @keydown.exact.enter="sendMessage" @keydown.enter.exact.prevent></textarea>
 
-                    <select id="microphone" v-model="selectedMicrophone" class="hidden sm:block bg-zinc-100 dark:bg-zinc-800 px-2 py-2.5 rounded-xl outline-none focus:ring-2 focus:ring-olive-wood-500/50 w-24 text-zinc-500 dark:text-zinc-400 text-xs truncate">
-                        <option v-for="microphone in microphones" :key="microphone.deviceId" :value="microphone.deviceId">
+                    <select id="microphone" v-model="selectedMicrophone"
+                        class="hidden sm:block bg-zinc-100 dark:bg-zinc-800 px-2 py-2.5 rounded-xl outline-none focus:ring-2 focus:ring-olive-wood-500/50 w-24 text-zinc-500 dark:text-zinc-400 text-xs truncate">
+                        <option v-for="microphone in microphones" :key="microphone.deviceId"
+                            :value="microphone.deviceId">
                             {{ microphone.label || 'Microphone' }}
                         </option>
                     </select>
 
-                    <button type="button" @click="startRecording" v-show="!recording" class="flex justify-center items-center bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 disabled:opacity-40 rounded-full w-10 h-10 text-zinc-600 dark:text-zinc-300 transition disabled:cursor-not-allowed" :disabled="!connected ||
-                        !currentRoomId ||
-                        loadingConversation ||
-                        !isMicrophoneAccessible
-                        " aria-label="Start recording">
+                    <button type="button" @click="startRecording" v-show="!recording"
+                        class="flex justify-center items-center bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 disabled:opacity-40 rounded-full w-10 h-10 text-zinc-600 dark:text-zinc-300 transition disabled:cursor-not-allowed"
+                        :disabled="!connected ||
+                            !currentRoomId ||
+                            loadingConversation ||
+                            !isMicrophoneAccessible
+                            " aria-label="Start recording">
                         <i class="bi bi-mic-fill"></i>
                     </button>
 
-                    <button type="button" @click="stopRecording" v-show="recording" class="flex justify-center items-center bg-red-500 hover:bg-red-600 disabled:opacity-40 rounded-full w-10 h-10 text-white transition animate-pulse disabled:cursor-not-allowed" :disabled="!connected ||
-                        !currentRoomId ||
-                        loadingConversation
-                        " aria-label="Stop recording">
+                    <button type="button" @click="stopRecording" v-show="recording"
+                        class="flex justify-center items-center bg-red-500 hover:bg-red-600 disabled:opacity-40 rounded-full w-10 h-10 text-white transition animate-pulse disabled:cursor-not-allowed"
+                        :disabled="!connected ||
+                            !currentRoomId ||
+                            loadingConversation
+                            " aria-label="Stop recording">
                         <i class="bi bi-stop-fill"></i>
                     </button>
 
-                    <button type="submit" class="flex justify-center items-center bg-olive-wood-500 hover:bg-olive-wood-600 disabled:opacity-40 rounded-full w-10 h-10 text-white transition disabled:cursor-not-allowed" :disabled="!connected ||
-                        !currentRoomId ||
-                        !message.trim() ||
-                        sendingMessage
-                        " aria-label="Send message">
+                    <button type="submit"
+                        class="flex justify-center items-center bg-olive-wood-500 hover:bg-olive-wood-600 disabled:opacity-40 rounded-full w-10 h-10 text-white transition disabled:cursor-not-allowed"
+                        :disabled="!connected ||
+                            !currentRoomId ||
+                            !message.trim() ||
+                            sendingMessage
+                            " aria-label="Send message">
                         <i class="bi bi-send-fill"></i>
                     </button>
                 </form>

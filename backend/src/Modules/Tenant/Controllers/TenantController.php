@@ -69,6 +69,28 @@ final class TenantController extends BaseController
         }
     }
 
+    #[Route(methods: ['GET', 'QUERY'], path: '/current/info')]
+    public function getCurrentTenantInfo() : ?Response
+    {
+        try{
+            $tenant = $this->service->getCurrentTenantInfo();
+            return Response::json(data: $tenant, message: 'success')->send(200, [], true);
+        }catch(\Throwable $th){
+            throw $th;
+        }
+    }
+
+    #[Route(methods: ['GET', 'QUERY'], path: '/current/branding')]
+    public function getTenantBranding() : ?Response
+    {
+        try{
+            $tenant = $this->service->getTenantBranding();
+            return Response::json(data: $tenant, message: 'success')->send(200, [], true);
+        }catch(\Throwable $th){
+            throw $th;
+        }
+    }
+
     #[Route(methods: ['GET', 'QUERY'], path: '/{uuid}/brandings')]
     public function brandings(?string $uuid) : ?Response
     {

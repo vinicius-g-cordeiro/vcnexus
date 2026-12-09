@@ -23,7 +23,7 @@ const filters = ref({})
 let fields = [
     { name: 'docNumber', label: 'Document Number', type: 'number', placeholder: 'Search by document number', classes: 'lg:col-span-1' },
     { name: 'search', label: 'Search', type: 'text', placeholder: 'Search by name, tags, number, owner ', classes: 'lg:col-span-2' },
-    { name: 'status', label: 'Status', type: 'select', default: 1 , options: [{ value: '1', label: 'Active' }, { value: '0', label: 'Inactive' }] },
+    { name: 'active', label: 'Active', type: 'select', default: null , options: [{ value: '1', label: 'Active' }, { value: '0', label: 'Inactive' }] },
     { name: 'approval_status', label: 'Approval Status', type: 'select', default: null , options: [{ value: 'pending', label: 'Pending' }, { value: 'approved', label: 'Approved' }] },
 ]
 
@@ -96,25 +96,21 @@ onMounted(async () => {
 })
 
 
-function deactivate(uuid) {
-    const deactivated = documentsStore.deactivate(uuid)
-
+async function deactivate(uuid) {
+    const deactivated = await documentsStore.deactivate(uuid)
     if (deactivated) {
         // refresh the page, by reloading the loaded users
         search(filters.value)
     }
 }
 
-function activate(uuid) {
-    const activated = documentsStore.activate(uuid)
-
+async function activate(uuid) {
+    const activated = await documentsStore.activate(uuid)
     if (activated) {
         // refresh the page, by reloading the loaded users
         search(filters.value)
     }
 }
-
-
 
 </script>
 

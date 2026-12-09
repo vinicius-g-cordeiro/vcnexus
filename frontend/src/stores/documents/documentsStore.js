@@ -57,6 +57,30 @@ export const useDocumentsStore = defineStore("documents", {
       } finally {
         this.loading = false;
       }
+    },
+    async deactivate(document){
+      this.loading = true
+      this.error = null
+      try{
+        const response = await documentsService.deactivate(document)
+        return response.data.deactivated
+      }catch(error){
+        this.error = error.message;
+      } finally {
+        this.loading = false;
+      }
+    },
+    async activate(document){
+      this.loading = true
+      this.error = null
+      try{
+        const response = await documentsService.activate(document)
+        return response.data.activated
+      }catch(error){
+        this.error = error.message;
+      } finally {
+        this.loading = false;
+      }
     }
   },
 });

@@ -14,6 +14,7 @@ namespace App\Modules\Approval\Repositories;
 
 use App\Shared\Domain\BaseRepository;
 use App\Infrastructure\Database\Hydrator;
+use App\Modules\Approval\Models\ApprovalWorkflowSteps;
 use App\Modules\Approval\DTOs\ApprovalWorkflowListRequest;
 use App\Modules\Approval\DTOs\ApprovalWorkflowListResponse;
 
@@ -43,6 +44,25 @@ final class ApprovalWorkflowRepository extends BaseRepository
         ];
     }
 
+    public function findWorkflowSteps(?string $workflow_id): ?array{
+        $select =<<<SQL
+        SELECT aws.id, aws.uuid, aws.step_order, aws.workflow_id, aws.approver_type_id, aws.approver_ref, aws.active, aws.requires_all
+        FROM approval_workflow_steps aws
+        inner join approval_workflows aw on aw.id = aws.workflow_id
+        SQL;
+
+        $where = ' WHERE aws.workflow_id = ?';
+
+        $params = [$workflow_id];
+
+        $response = $this->scopedQuery($select . $where, $params, false);
+
+        return [
+            'list' => Hydrator::hydrateMany(ApprovalWorkflowSteps::class, $response['data']??$response??[]),
+            'meta' => $response['meta']??[],
+        ];
+    }
+
     /**
      * @throws \Exception
      * @param mixed $parameters
@@ -51,10 +71,10 @@ final class ApprovalWorkflowRepository extends BaseRepository
     public function list(?ApprovalWorkflowListRequest $parameters = null): ?array
     {
         $select =<<<SQL
-                    SELECT distinct aw.id, aw.name, aw.uuid, aw.active,
+                    SELECT distinct aw.id, aw.name, aw.uuid, aw.active, aw.description,
                         (SELECT uc.username FROM user_credentials uc WHERE uc.id = aw.created_by) AS created_by,
                         (SELECT uc.username FROM user_credentials uc WHERE uc.id = aw.updated_by) AS updated_by,
-                        coalesce(b.fantasy_name, 'System') AS organization_name
+                        coalesce(b.fantasy_name, 'GLOBAL (System)') AS organization_name
                     SQL;
         $from = ' FROM approval_workflows aw
                     LEFT JOIN business b ON b.tenant_id = aw.tenant_id';

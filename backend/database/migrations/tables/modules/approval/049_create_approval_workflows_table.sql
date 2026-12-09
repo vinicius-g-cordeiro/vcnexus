@@ -3,6 +3,7 @@ CREATE TABLE approval_workflows (
     uuid uuid NOT NULL DEFAULT uuidv7(),
     active smallint NOT NULL DEFAULT 1,
     name varchar(150) NOT NULL,
+    description varchar(500),
     owner_type_id bigint NOT NULL,
     created_by bigint,
     updated_by bigint,

@@ -97,6 +97,26 @@ final class TenantService extends BaseService
         return $tenant;
     }
 
+    public function getCurrentTenantInfo(): ?array {
+        $tenant_info = $this->tenantRepository->findById((int)$this->tenant_id)?: null;
+
+        if(isset($tenant_info) === false){
+            throw new TransactionFailedException('It was not possible to fetch tenant info', 409);
+        }
+
+        return $tenant_info['list']->toArray();
+    }
+
+    public function getTenantBranding(): ?array {
+        $tenant_info = $this->tenantRepository->getTenantBranding((int)$this->tenant_id)?: null;
+
+        if(isset($tenant_info) === false){
+            throw new TransactionFailedException('It was not possible to fetch tenant info', 409);
+        }
+
+        return $tenant_info['list']->toArray();
+    }
+
     public function deactivate(string $uuid): bool {
         return $this->tenantRepository->deactivate($uuid);
     }

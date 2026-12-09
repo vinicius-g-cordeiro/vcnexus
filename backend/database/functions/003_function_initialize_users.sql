@@ -257,6 +257,7 @@ RETURN QUERY
 SELECT v_user_id;
 END;
 $$;
+
 SELECT *
 FROM initialize_users ();
 

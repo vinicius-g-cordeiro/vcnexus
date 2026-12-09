@@ -16,7 +16,7 @@ use App\Shared\Domain\DataTransferObjectInterface;
 
 final class ChatUserListResponse implements DataTransferObjectInterface
 {
- 
+
     public function __construct(
         public readonly ?int $id,
         public readonly ?string $uuid,
@@ -24,7 +24,8 @@ final class ChatUserListResponse implements DataTransferObjectInterface
         public readonly ?string $surname,
         public readonly ?string $username,
         public readonly ?int $online_status,
-        public readonly ?string $avatar
+        public readonly ?string $avatar,
+        public readonly ?string $last_message
     ) {}
 
     public function toArray(): array
@@ -37,11 +38,12 @@ final class ChatUserListResponse implements DataTransferObjectInterface
         return new self(
             isset($data['id']) ? (int) $data['id'] : null,
             isset($data['uuid']) ? $data['uuid'] : null,
-            isset($data['name']) ? $data['name'] : null,            
+            isset($data['name']) ? $data['name'] : null,
             isset($data['surname']) ? $data['surname'] : null,
             isset($data['username']) ? $data['username'] : null,
             isset($data['online_status']) ? (int) $data['online_status'] : null,
-            isset($data['avatar']) ? $data['avatar'] : null
+            isset($data['avatar']) ? $data['avatar'] : null,
+            isset($data['last_message']) ? $data['last_message'] : null,
         );
     }
 }

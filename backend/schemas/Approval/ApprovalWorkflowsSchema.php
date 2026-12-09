@@ -31,6 +31,10 @@ final class ApprovalWorkflowsSchema extends AbstractSchema
     #[Nullable(nullable: false)]
     public ?string $name;
 
+    #[Column(type: 'varchar', length: 500)]
+    #[Nullable(nullable: true)]
+    public ?string $description;
+
     #[Column(type: 'bigint')]
     #[Nullable(nullable: false)]
     public ?int $owner_type_id;

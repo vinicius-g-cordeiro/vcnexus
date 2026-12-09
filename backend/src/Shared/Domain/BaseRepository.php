@@ -54,6 +54,43 @@ abstract class BaseRepository
         }
     }
 
+    public function find(?string $table_id, ?array $columns = ['id', 'uuid', 'active'], ?string $table = null, ?bool $findByUUID = true){
+        $table = $table ?? $this->table();
+
+        $columns = implode(', ', $columns);
+
+        $sql = <<<SQL
+        SELECT $columns
+        from $table
+        SQL;
+
+        if(isset($findByUUID)){
+            $sql .= <<<SQL
+              where (uuid = ?)
+             SQL;
+        }else{
+            $sql .= <<<SQL
+             where (id = ?)
+            SQL;
+        }
+
+        $params = [$table_id];
+
+         $this->db->StartTrans();
+        try {
+            $this->applyContext($this->user_id, $this->tenant_id, $this->roles);
+
+            $response = $this->db->GetRow($sql, $params);
+            $this->db->CompleteTrans();
+        } catch (\Throwable $e) {
+            $this->db->FailTrans();
+            $this->db->CompleteTrans();
+            throw new TransactionFailedException('Transaction failed!', 500, $e);
+        }
+
+        return $response;
+    }
+
     public function checkContext(): array
     {
         $result = $this->db->GetRow("SELECT
@@ -259,12 +296,15 @@ abstract class BaseRepository
         return $result !== false;
     }
 
-    public function activate($uuid, $table = null): bool{
+    public function activate($uuid, $table = null, $setDeletedBy = false): bool{
         $table = $table ?? $this->table();
         $fields = [];
         $fields['active'] = 1;
-        $fields['deleted_by'] = null;
-        $fields['deleted_at'] = null;
+
+        if($setDeletedBy === true){
+            $fields['deleted_by'] = null;
+            $fields['deleted_at'] = null;
+        }
 
         $this->applyContext($this->user_id, $this->tenant_id, $this->roles);
 

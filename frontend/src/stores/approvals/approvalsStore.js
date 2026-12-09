@@ -138,6 +138,30 @@ export const useApprovalsStore = defineStore("approvals", {
       }finally{
         this.loading = false
       }
+    },
+    async deactivate(workflow){
+      this.loading = true
+      this.error = null
+      try{
+        const response = await approvalsService.deactivate(workflow)
+        return response.data.deactivated
+      }catch(error){
+        this.error = error.message;
+      } finally {
+        this.loading = false;
+      }
+    },
+    async activate(workflow){
+      this.loading = true
+      this.error = null
+      try{
+        const response = await approvalsService.activate(workflow)
+        return response.data.activated
+      }catch(error){
+        this.error = error.message;
+      } finally {
+        this.loading = false;
+      }
     }
   },
 });

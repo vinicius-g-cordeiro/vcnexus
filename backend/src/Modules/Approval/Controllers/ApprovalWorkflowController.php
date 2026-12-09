@@ -73,4 +73,25 @@ final class ApprovalWorkflowController extends BaseController
             throw $th;
         }
     }
+
+    #[Route(methods: ['DELETE'], path: '/{uuid}')]
+    public function delete(?string $uuid): ?Response {
+        try{
+            $workflow = $this->service->delete($uuid);
+            return Response::json(data: object(deactivated: $workflow), message: 'success')->send(200, [], true);
+        }catch(\Throwable $th){
+            throw $th;
+        }
+    }
+
+    #[Route(methods: ['PATCH'], path: '/{uuid}')]
+    public function activate(?string $uuid): ?Response {
+        try{
+            $workflow = $this->service->activate($uuid);
+            return Response::json(data: object(activated: $workflow), message: 'success')->send(200, [], true);
+        }catch(\Throwable $th){
+            throw $th;
+        }
+    }
+
 }

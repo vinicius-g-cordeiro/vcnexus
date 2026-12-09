@@ -76,4 +76,24 @@ final class DocumentsController extends BaseController
         }
     }
 
+    #[Route(methods: ['DELETE'], path: '/{uuid}')]
+    public function delete(?string $uuid): ?Response {
+        try{
+            $document = $this->service->delete($uuid);
+            return Response::json(data: object(deactivated: $document), message: 'success')->send(200, [], true);
+        }catch(\Throwable $th){
+            throw $th;
+        }
+    }
+
+    #[Route(methods: ['PATCH'], path: '/{uuid}')]
+    public function activate(?string $uuid): ?Response {
+        try{
+            $document = $this->service->activate($uuid);
+            return Response::json(data: object(activated: $document), message: 'success')->send(200, [], true);
+        }catch(\Throwable $th){
+            throw $th;
+        }
+    }
+
 }

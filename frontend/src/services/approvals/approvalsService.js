@@ -36,7 +36,15 @@ const approvalsService = {
     async createApprovalWorkflow(payload){
       const response = await api.post('/approvals/workflows/', payload)
       return response.data
-    }
+    },
+    async deactivate(workflow){
+      const response = await api.delete(`/approvals/workflows/${workflow}`, workflow)
+      return response.data
+    },
+    async activate(workflow){
+      const response = await api.patch(`/approvals/workflows/${workflow}`, workflow)
+      return response.data
+    },
 }
 
 export default approvalsService;

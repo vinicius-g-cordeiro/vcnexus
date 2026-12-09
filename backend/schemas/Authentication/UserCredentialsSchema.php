@@ -13,7 +13,12 @@ declare(strict_types=1);
 namespace App\Schemas\Authentication;
 
 use App\Schemas\AbstractSchema;
-use App\Shared\Schema\Attributes\{Auditable, Column, Comment, Index, Nullable, Timestamps, Unique};
+use App\Shared\Schema\Attributes\Index;
+use App\Shared\Schema\Attributes\Column;
+use App\Shared\Schema\Attributes\Comment;
+use App\Shared\Schema\Attributes\Nullable;
+use App\Shared\Schema\Attributes\Auditable;
+use App\Shared\Schema\Attributes\Timestamps;
 
 #[Index(name: 'idx_uq_users_credentials_email', columns: ['email'], references: 'user_credentials', condition: ['active' => 1], unique: true)]
 #[Index(name: 'idx_uq_users_credentials_username', columns: ['username'], references: 'user_credentials', condition: ['active' => 1], unique: true)]
@@ -82,5 +87,4 @@ final class UserCredentialsSchema extends AbstractSchema
     #[Nullable]
     #[Comment("1 = Online, 2 = Away, 3 = Busy, 0|null = Offline")]
     public readonly ?int $status ;
-
 }

@@ -46,6 +46,24 @@ final class Files {
         return null;
     }
 
+    static function move_file(?string $file,?string $previous_path = '/var/www/storage/upload/',  ?string $path = '/var/www/storage/upload/') {
+        if (!empty($path)) {
+            if (is_dir($path) == false) {
+                self::createFolder($path);
+            }
+        }
+
+        @copy($previous_path.$file, $path.$file);
+
+        if(file_exists($path.$file)){
+            @unlink($previous_path.$file);
+        }else{
+            return false;
+        }
+
+        return true;
+    }
+
     static function createFolder($folderPath = '') {
         if (!empty($folderPath)) {
             if (is_dir($folderPath) == false) {

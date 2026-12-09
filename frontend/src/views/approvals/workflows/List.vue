@@ -23,14 +23,10 @@ const filters = ref({})
 
 let fields = [
     { name: 'search', label: 'Search', type: 'text', placeholder: 'Search by name, tags, number, owner ', classes: 'lg:col-span-2' },
-    { name: 'status', label: 'Active Status', type: 'select', default: null , options: [{ value: '1', label: 'Active' }, { value: '0', label: 'Inactive' }] },
+    { name: 'active', label: 'Active Status', type: 'select', default: null , options: [{ value: '1', label: 'Active' }, { value: '0', label: 'Inactive' }] },
 ]
 
-
-console.log(authStore.sessionUser.tenants.includes('6'))
-
 const { items, loading, error, meta, load, clear } = useListing('/approvals/workflows' + (owner_uuid && owner_type ? (`owner/${owner_type}/${owner_uuid}`) : ''), 5)
-
 
 const lastPage = computed(() => Math.max(1, Math.ceil(meta.total / meta.perPage)))
 const from = computed(() => (meta.total === 0 ? 0 : (meta.page - 1) * meta.perPage + 1))
@@ -47,38 +43,20 @@ function formatDate(d) {
 
 
 const documentUser = ref([]);
-const approvalReferences = ref([]);
 
 onMounted(async () => {
-    if(owner_uuid){
-        const response = await userStore.fetchUserById(owner_uuid)
-        documentUser.value = userStore.user
-    }
-
-
-    const ok = await approvalStore.fetchApprovalTypeReferences()
-    if(ok){
-        const re = approvalStore?.references?.approval_statuses.map(t => ({  value: String(t.id), label: t.label}))
-        fields[2].options.push(...re)
-    }
-
 })
 
-
-function deactivate(uuid) {
-    const deactivated = documentsStore.deactivate(uuid)
-
+async function deactivate(uuid) {
+    const deactivated = await approvalStore.deactivate(uuid)
     if (deactivated) {
-        // refresh the page, by reloading the loaded users
         search(filters.value)
     }
 }
 
-function activate(uuid) {
-    const activated = documentsStore.activate(uuid)
-
+async function activate(uuid) {
+    const activated = await approvalStore.activate(uuid)
     if (activated) {
-        // refresh the page, by reloading the loaded users
         search(filters.value)
     }
 }
@@ -132,6 +110,9 @@ function activate(uuid) {
                                     <p class="">
                                         {{ item.name }}
                                     </p>
+                                    <p class="font-nunito font-medium text-xs text-truncate truncate">
+                                        {{ item.description }}
+                                    </p>
                                     <p class="flex flex-row items-start gap-3 font-medium">
                                         <i class="bi bi-buildings-fill"></i><i class="font-medium"> {{ item.organization_name }}</i>
                                     </p>
@@ -139,10 +120,6 @@ function activate(uuid) {
                             </td>
 
                             <td>
-                                <p class="items-center rounded-full text-md">
-                                    <b class="text-olive-wood-400">Organization:</b>
-
-                                </p>
                                 <p class="flex gap-2 mb-2 font-medium text-xs">
                                     <b>Created by:</b>{{ item.created_by }}
                                 </p>

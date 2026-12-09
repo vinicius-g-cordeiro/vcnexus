@@ -22,7 +22,9 @@ final class ApprovalWorkflowListResponse implements DataTransferObjectInterface
         public string $name,
         public ?string $created_by,
         public ?string $updated_by,
-        public ?string $organization_name) {}
+        public ?string $organization_name,
+        public ?string $description
+        ) {}
 
     public function toArray(): array{ return get_object_vars($this); }
 
@@ -36,6 +38,7 @@ final class ApprovalWorkflowListResponse implements DataTransferObjectInterface
         $newObject->created_by = $data['created_by'] ?? null;
         $newObject->updated_by = $data['updated_by'] ?? null;
         $newObject->organization_name = $data['organization_name'] ?? null;
+        $newObject->description = $data['description'] ?? null;
         return $newObject;
     }
 }

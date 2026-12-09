@@ -12,10 +12,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Chat\Repositories;
 
-use App\Infrastructure\Database\Hydrator;
-use App\Modules\Chat\DTOs\{ChatUserListRequest, ChatUserListResponse, ChatConversationRequest};
+use ADOConnection;
 use App\Shared\Domain\BaseRepository;
-
+use App\Infrastructure\Database\Hydrator;
+use App\Modules\Chat\DTOs\ChatUserListRequest;
+use App\Modules\Chat\DTOs\ChatUserListResponse;
+use App\Modules\Chat\DTOs\ChatConversationRequest;
 
 final class ChatRepository extends BaseRepository {
 
@@ -23,7 +25,7 @@ final class ChatRepository extends BaseRepository {
      * The unused Request dependency was removed so the same class can be built
      * by the HTTP container AND by the long-running WebSocket process.
      */
-    public function __construct(\ADOConnection $db, string $tenant_id, ?string $user_id, ?array $roles) {
+    public function __construct(ADOConnection $db, string $tenant_id, ?string $user_id, ?array $roles) {
         parent::__construct($db, $tenant_id, $user_id, $roles);
     }
 
@@ -44,9 +46,10 @@ final class ChatRepository extends BaseRepository {
                 uc.username as username,
                 uc.status as online_status,
                 b.fantasy_name as organization_name,
-                up.avatar as avatar
+                up.avatar as avatar,
+                (select ch.content from chat_messages ch where ch.user_id = uc.id order by ch.id desc limit 1 ) as last_message
             FROM
-                user_credentials uc
+            user_credentials uc
             INNER JOIN user_profile up ON up.user_id = uc.id
             INNER JOIN tenant_memberships tm ON tm.user_id = uc.id
             INNER JOIN business b ON b.tenant_id = tm.tenant_id
