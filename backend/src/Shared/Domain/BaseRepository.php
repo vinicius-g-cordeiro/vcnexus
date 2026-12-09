@@ -274,7 +274,7 @@ abstract class BaseRepository
     public function unblock($uuid, $table = null): bool{
         $table = $table ?? $this->table();
         $fields = [];
-        $fields['blocked'] = 0;
+        $fields['blocked'] = null;
         $fields['blocked_by'] = null;
         $fields['blocked_at'] = null;
 

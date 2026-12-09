@@ -216,10 +216,10 @@ async function unblock(uuid) {
                                     </RouterLink>
                                     <template v-if="authStore.sessionUser.uuid !== item.uuid">
                                         <button type="button" @click="deactivate(item.uuid)" class="text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 dark:text-zinc-400 hover:underline" v-if="item.active === 1">
-                                            <i class="bi bi-trash-fill"></i>
+                                            <i class="bi bi-toggle2-on"></i>
                                         </button>
                                         <button type="button" @click="activate(item.uuid)" class="text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 dark:text-zinc-400 hover:underline" v-else>
-                                            <i class="bi bi-check-circle-fill"></i>
+                                            <i class="bi bi-toggle2-off"></i>
                                         </button>
                                     </template>
                                     <template v-if="authStore.sessionUser.uuid !== item.uuid">

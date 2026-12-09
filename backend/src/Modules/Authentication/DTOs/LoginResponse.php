@@ -23,6 +23,8 @@ final class LoginResponse implements DataTransferObjectInterface
         public readonly ?array $roles,
         public readonly ?array $permissions,
         public readonly ?string $name,
+        public readonly ?string $surname,
+        public readonly ?string $lastname,
         public readonly ?string $email,
         public readonly ?string $username,
         public readonly ?string $avatar
@@ -43,6 +45,8 @@ final class LoginResponse implements DataTransferObjectInterface
             $data['roles'],
             $data['permissions'],
             $data['name'],
+            $data['surname'],
+            $data['lastname'],
             $data['email'],
             $data['username'],
             $data['avatar']

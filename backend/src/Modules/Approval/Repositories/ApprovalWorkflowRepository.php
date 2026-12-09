@@ -71,13 +71,16 @@ final class ApprovalWorkflowRepository extends BaseRepository
     public function list(?ApprovalWorkflowListRequest $parameters = null): ?array
     {
         $select =<<<SQL
-                    SELECT distinct aw.id, aw.name, aw.uuid, aw.active, aw.description,
-                        (SELECT uc.username FROM user_credentials uc WHERE uc.id = aw.created_by) AS created_by,
-                        (SELECT uc.username FROM user_credentials uc WHERE uc.id = aw.updated_by) AS updated_by,
-                        coalesce(b.fantasy_name, 'GLOBAL (System)') AS organization_name
+                    SELECT distinct aw.id, aw.name, aw.uuid, aw.active, aw.description, aw.tenant_id,
+                    CASE WHEN uc.username IS NOT NULL THEN uc.username END AS created_by,
+                    CASE WHEN uc2.username IS NOT NULL THEN uc2.username END AS updated_by,
+                    coalesce(b.fantasy_name, 'GLOBAL (System)') AS organization_name
                     SQL;
         $from = ' FROM approval_workflows aw
-                    LEFT JOIN business b ON b.tenant_id = aw.tenant_id';
+                    left join business b ON b.tenant_id = aw.tenant_id
+                    left join user_credentials uc on uc.id = aw.created_by
+                    left join user_credentials uc2 on uc2.id = aw.updated_by
+                    ';
 
         $params = [];
 
@@ -85,8 +88,8 @@ final class ApprovalWorkflowRepository extends BaseRepository
 
         if (isset($parameters->search) && $parameters->search !== '') {
             $searchTerm = '%' . $parameters->search . '%';
-            $columns = ['aw.name'];
-            $conditions = array_map(fn($col) => "public.unaccent(lower({$col})) LIKE public.unaccent(lower(?))", $columns);
+            $columns = ['aw.name', 'aw.id', 'aw.description', 'b.fantasy_name', 'uc.username'];
+            $conditions = array_map(fn($col) => "public.unaccent(lower({$col}::varchar)) LIKE public.unaccent(lower(?))", $columns);
 
             $where .= ' AND (' . implode(' OR ', $conditions) . ')';
 
@@ -98,12 +101,12 @@ final class ApprovalWorkflowRepository extends BaseRepository
             $params[] = $parameters->active;
         }
 
-        if(isset($this->tenant_id) && $this->tenant_id !== '') {
+        if(isset($this->tenant_id) && $this->tenant_id !== '' && array_find($this->roles, static fn($value) => (int)$value !== 1)) {
             $where .= ' AND (aw.tenant_id = ? or aw.tenant_id is null)';
             $params[] = $this->tenant_id;
         }
 
-        $order = ' ';
+        $order = ' ORDER BY aw.tenant_id ASC, aw.active DESC,  aw.id ASC ';
 
         $response = $this->scopedQuery(
             $select . $from . $where . $order,

@@ -393,6 +393,7 @@ final class UserProfileRepository extends BaseRepository
         $from = <<<SQL
             from user_credentials uc
             inner join user_profile up on uc.id = up.user_id
+            inner join tenant_memberships tm on tm.user_id = uc.id
             left join organization_unit_members oum on oum.user_id = uc.id
         SQL;
 
@@ -406,6 +407,11 @@ final class UserProfileRepository extends BaseRepository
 
             $where .= ' ) AND oum.active = 1 and uc.active = 1';
             $params = array_merge($params, $departments);
+        }
+
+        if(isset($this->tenant_id) && $this->tenant_id !== '') {
+            $where .= ' AND (tm.tenant_id = ?)';
+            $params[] = $this->tenant_id;
         }
 
         $users = $this->scopedQuery($select . $from . $where, $params, false);

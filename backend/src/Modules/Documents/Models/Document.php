@@ -33,6 +33,7 @@ final class Document extends BaseModel
     public ?int $updated_by;
     public ?int $deleted_by;
     public ?string $deleted_reason;
+    public ?int $tenant_id;
     public function __construct() {}
 
     public function toArray(): array
@@ -61,6 +62,7 @@ final class Document extends BaseModel
         $newObject->updated_by = isset($data['updated_by']) ? (int) $data['updated_by'] : null;
         $newObject->deleted_by = isset($data['deleted_by']) ? (int) $data['deleted_by'] : null;
         $newObject->deleted_reason = isset($data['deleted_reason']) ? $data['deleted_reason'] : null;
+        $newObject->tenant_id = isset($data['tenant_id']) ? (int) $data['tenant_id'] : null;
         return $newObject;
     }
 }

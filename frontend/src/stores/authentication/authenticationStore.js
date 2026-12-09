@@ -31,10 +31,10 @@ export const useAuthStore = defineStore("auth", {
         permissions = [permission];
       }
 
-
       permissions = permission.map(
         (item) => !!this.sessionUser.permissions.find((p) => p === item),
       );
+
 
       return permissions.some((item) => item === true);
     },

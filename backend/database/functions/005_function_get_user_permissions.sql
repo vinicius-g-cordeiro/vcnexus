@@ -16,7 +16,7 @@ SELECT up.permission_id, up.user_id, up.id, p.uuid, p.name, p.slug, p.descriptio
             FROM user_permissions up
             INNER JOIN user_credentials uc ON uc.id = up.user_id
             INNER JOIN permissions p ON p.id = up.permission_id
-WHERE uc.uuid = p_user_uuid
+WHERE uc.uuid = p_user_uuid and uc.active = 1 and uc.blocked is null
 $$;
 REVOKE ALL ON FUNCTION public.get_user_permissions(UUID)
 FROM PUBLIC;

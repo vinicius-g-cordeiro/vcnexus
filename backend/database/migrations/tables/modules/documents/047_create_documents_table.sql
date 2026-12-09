@@ -16,6 +16,7 @@ CREATE TABLE documents (
     created_by bigint,
     updated_by bigint,
     deleted_by bigint,
-    deleted_reason varchar(500)
+    deleted_reason varchar(500),
+    tenant_id bigint
 );
 COMMENT ON COLUMN "documents"."uuid" IS 'V7 UUID';

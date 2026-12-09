@@ -14,7 +14,7 @@
             <div class="relative gap-4 grid grid-cols-1 sm:grid-cols-2 bg-zinc-50 dark:bg-zinc-800/40 p-4 border border-zinc-200 dark:border-zinc-700 rounded-lg" v-for="(step, index) in steps" :key="index">
                 <div class="top-3 right-3 absolute flex justify-evenly gap-2">
                     <button type="button" @click="removeStep(index)" class="text-tomato-200 hover:text-tomato-500 transition-colors">
-                        <i class="bi bi-trash-fill"></i>
+                        <i class="bi bi-toggle2-on"></i>
                     </button>
                     <button type="button" @click="moveItem(index, -1)" class="text-emerald-500 hover:text-emerald-500/50 transition-colors">
                         <i class="bi bi-arrow-up-circle-fill"></i>

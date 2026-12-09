@@ -23,7 +23,7 @@ SELECT ur.role_id,
 FROM user_roles ur
     INNER JOIN user_credentials uc ON uc.id = ur.user_id
     INNER JOIN roles r ON r.id = ur.role_id
-WHERE uc.uuid = p_user_uuid
+WHERE uc.uuid = p_user_uuid and uc.active = 1 and uc.blocked is null
 LIMIT 1;
 $$;
 REVOKE ALL ON FUNCTION public.get_user_roles(UUID)

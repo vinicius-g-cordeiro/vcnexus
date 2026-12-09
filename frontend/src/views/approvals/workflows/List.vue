@@ -9,6 +9,7 @@ import { useUserStore } from '@/stores/users/userStore'
 import { useAuthStore } from '@/stores/authentication/authenticationStore'
 
 
+
 const route = useRoute();
 const storageBase = import.meta.env.VITE_API_URL
 const referencesStore = useReferencesStore()
@@ -26,11 +27,12 @@ let fields = [
     { name: 'active', label: 'Active Status', type: 'select', default: null , options: [{ value: '1', label: 'Active' }, { value: '0', label: 'Inactive' }] },
 ]
 
-const { items, loading, error, meta, load, clear } = useListing('/approvals/workflows' + (owner_uuid && owner_type ? (`owner/${owner_type}/${owner_uuid}`) : ''), 5)
+const { items, loading, error, meta, load, clear } = useListing('/approvals/workflows' + (owner_uuid && owner_type ? (`owner/${owner_type}/${owner_uuid}`) : ''), 10)
 
 const lastPage = computed(() => Math.max(1, Math.ceil(meta.total / meta.perPage)))
 const from = computed(() => (meta.total === 0 ? 0 : (meta.page - 1) * meta.perPage + 1))
 const to = computed(() => Math.min(meta.page * meta.perPage, meta.total))
+
 
 function search(values) {
     load(values, 1)
@@ -135,11 +137,11 @@ async function activate(uuid) {
                             </td>
                             <td class="px-4 py-3 text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
                                 <div class="flex items-center gap-2">
-                                    <button v-if="item.active === 1 && item.tenant_id == userStore?.sessionUser?.tenant_id" type="button" @click="deactivate(item.uuid)" class="text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 dark:text-zinc-400 hover:underline">
-                                        <i class="bi bi-trash-fill"></i>
+                                    <button v-if="(item.active === 1 && authStore?.hasPermissions(['approvals.workflow.delete'])) || (authStore?.sessionUser?.tenants?.includes(String(item.tenant_id)) && item.active === 1 && authStore?.hasPermissions(['approvals.workflow.delete']))" type="button" @click="deactivate(item.uuid)" class="text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 dark:text-zinc-400 hover:underline">
+                                        <i class="bi bi-toggle2-on"></i>
                                     </button>
-                                    <button v-else type="button" @click="activate(item.uuid)" class="text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 dark:text-zinc-400 hover:underline">
-                                        <i class="bi bi-check-circle-fill"></i>
+                                    <button v-else-if="(item.active !== 1 && authStore?.hasPermissions(['approvals.workflow.delete'])) || (authStore?.sessionUser?.tenants?.includes(String(item.tenant_id)) && item.active !== 1 && authStore?.hasPermissions(['approvals.workflow.delete']))" type="button" @click="activate(item.uuid)" class="text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 dark:text-zinc-400 hover:underline">
+                                        <i class="bi bi-toggle2-off"></i>
                                     </button>
                                 </div>
                             </td>

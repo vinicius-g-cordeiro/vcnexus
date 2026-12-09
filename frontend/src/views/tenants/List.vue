@@ -240,10 +240,10 @@ function activate(uuid) {
                                     </RouterLink>
 
                                     <button v-if="item.active === 1" type="button" @click="deactivate(item.uuid)" class="text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 dark:text-zinc-400 hover:underline">
-                                        <i class="bi bi-trash-fill"></i>
+                                        <i class="bi bi-toggle2-on"></i>
                                     </button>
                                     <button v-else type="button" @click="activate(item.uuid)" class="text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 dark:text-zinc-400 hover:underline">
-                                        <i class="bi bi-check-circle-fill"></i>
+                                        <i class="bi bi-toggle2-off"></i>
                                     </button>
 
                                     <button v-if="item.subscription_type_id === 1" type="button" @click="block(item.uuid)" class="text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 dark:text-zinc-400 hover:underline">

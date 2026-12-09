@@ -2,7 +2,8 @@
     <nav class="top-0 z-40 sticky bg-white/80 dark:bg-zinc-900/80 backdrop-blur border-zinc-200 dark:border-zinc-800 border-b">
         <div class="flex items-center gap-3 mx-auto px-4 lg:px-6 max-w-screen-xl h-14">
             <RouterLink to="/" class="flex items-center hover:opacity-80 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-olive-wood-500 transition shrink-0">
-                <img class="w-8 h-8" src="@/assets/logo.png" alt="logo">
+                <img v-if="logo" class="rounded-lg w-9 h-9 shrink-0" :src="`${storageBase}/storage/tenants/logos/${logo}`" alt="logo">
+                <img v-else class="w-9 h-9 shrink-0" src="@/assets/logo.png" alt="logo">
             </RouterLink>
 
             <form class="hidden sm:block relative flex-1 mx-auto max-w-md" role="search" @submit.prevent="onSearch">
@@ -41,7 +42,7 @@
 
                                 <template #avatar>
                                     <template v-if="user.avatar">
-                                        <img class="rounded-full ring-2 ring-zinc-200 dark:ring-zinc-700 w-8 h-8 object-cover" :src="user.avatar" :alt="user.name">
+                                        <img class="rounded-full ring-2 ring-zinc-200 dark:ring-zinc-700 w-8 h-8 object-cover" :src="`${storageBase}/storage/users/avatars/${user.avatar}`" :alt="user.name">
                                     </template>
                                     <template v-else>
                                         <span class="flex justify-center items-center bg-olive-wood-500/15 rounded-full w-8 h-8 text-olive-wood-500 text-sm">
@@ -52,7 +53,7 @@
 
                                 <template #name>
                                     <template v-if="user.name">
-                                        {{ user.name }}
+                                        {{ user.name }} {{ user.lastname }} ({{ user.username }})
                                     </template>
                                     <template v-else>
                                         User
@@ -63,7 +64,8 @@
 
                         <template #header>
                             <div class="px-4 py-3 border-zinc-200 dark:border-zinc-700 border-b">
-                                <p class="font-semibold text-zinc-900 dark:text-zinc-100 text-sm truncate">{{ user.name || 'User' }}</p>
+                                <p v-if="user" class="font-semibold text-zinc-900 dark:text-zinc-100 text-sm truncate">{{ user.name }} {{ user.lastname }} ({{ user.username }}) </p>
+                                <p v-else class="font-semibold text-zinc-900 dark:text-zinc-100 text-sm truncate"> User </p>
                                 <p v-if="user.email" class="text-zinc-500 dark:text-zinc-400 text-xs truncate">{{ user.email }}</p>
                             </div>
                         </template>
@@ -95,22 +97,25 @@
     </nav>
 </template>
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
 import DarkmodeButton from '@/components/DarkmodeButton.vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authentication/authenticationStore'
+import { useTenantStore } from '@/stores/tenants/tenantStore'
 import Dropdown from './Dropdown.vue'
 import DropdownButton from './DropdownButton.vue'
 import DropdownItem from './DropdownItem.vue'
-
+const storageBase = import.meta.env.VITE_API_URL
 const emit = defineEmits(['search'])
 
 const router = useRouter()
 const authStore = useAuthStore()
+const tenantStore = useTenantStore()
 const user = authStore.sessionUser
 
 const searchQuery = ref('')
 const searchInput = ref(null)
+const logo = computed(() => tenantStore.tenantBranding?.logo || null)
 
 function onSearch() {
     emit('search', searchQuery.value.trim())
@@ -123,7 +128,10 @@ function focusSearch(e) {
     searchInput.value?.focus()
 }
 
-onMounted(() => window.addEventListener('keydown', focusSearch))
+onMounted(async () => {
+    window.addEventListener('keydown', focusSearch)
+    await tenantStore.fetchTenantBranding()
+})
 onBeforeUnmount(() => window.removeEventListener('keydown', focusSearch))
 
 async function logout() {

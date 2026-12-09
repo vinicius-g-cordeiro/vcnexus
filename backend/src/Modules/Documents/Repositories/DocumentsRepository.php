@@ -76,6 +76,11 @@ final class DocumentsRepository extends BaseRepository
             $params[] = $parameters->created_at;
         }
 
+        if(isset($this->tenant_id) && $this->tenant_id !== '') {
+            $where .= ' AND (d.tenant_id = ?)';
+            $params[] = $this->tenant_id;
+        }
+
         $order = ' ORDER BY d.created_at ASC';
 
         $response = $this->scopedQuery(

@@ -18,10 +18,12 @@ use App\Shared\Schema\Attributes\Nullable;
 use App\Shared\Schema\Attributes\Auditable;
 use App\Shared\Schema\Attributes\ForeignKey;
 use App\Shared\Schema\Attributes\Timestamps;
+use App\Shared\Schema\Attributes\TenantScoped;
 
 #[Timestamps(created_at: 'created_at', updated_at: 'updated_at', deleted_at: 'deleted_at')]
 #[Auditable(created_by: 'created_by', updated_by: 'updated_by', deleted_by: 'deleted_by', deleted_reason: 'deleted_reason')]
 #[ForeignKey(name: 'fk_documents_document_types', foreignKeys: ['type_id'], references: 'document_types', columns: ['id'], actionOnUpdate: false, deleteAction: 'SET NULL')]
+#[TenantScoped(tenant_id: 'tenant_id', nullable: true)]
 final class DocumentSchema extends AbstractSchema
 {
     public string $table = 'documents';
