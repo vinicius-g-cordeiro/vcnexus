@@ -16,12 +16,10 @@ use App\Schemas\AbstractSchema;
 use App\Shared\Schema\Attributes\Column;
 use App\Shared\Schema\Attributes\Nullable;
 use App\Shared\Schema\Attributes\Auditable;
-use App\Shared\Schema\Attributes\ForeignKey;
 use App\Shared\Schema\Attributes\TenantScoped;
 
 #[Auditable(created_by: 'created_by', updated_by: 'updated_by', deleted_by : 'deleted_by', deleted_reason: 'deleted_reason')]
 #[TenantScoped(tenant_id: 'tenant_id', nullable: true)]
-#[ForeignKey(name: 'fk_product_categories_parent_category_id', foreignKeys: ['parent_id'], references: 'product_categories', columns: ['id'], actionOnUpdate: false, deleteAction: 'ON DELETE CASCADE', deffered: true)]
 final class ProductCategorySchema extends AbstractSchema
 {
     public string $table = 'product_categories';
@@ -39,6 +37,5 @@ final class ProductCategorySchema extends AbstractSchema
     public ?string $description;
 
     #[Column(type: 'bigint')]
-    #[Nullable()]
     public ?int $parent_id;
 }

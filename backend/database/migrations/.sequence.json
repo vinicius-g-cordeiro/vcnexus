@@ -56,5 +56,11 @@
     "approval_requests": 55,
     "organization_unit_members": 56,
     "organization_units": 57,
-    "approval_workflow_step_approvers": 58
+    "approval_workflow_step_approvers": 58,
+    "products": 59,
+    "product_variants": 60,
+    "product_categories": 61,
+    "product_attributes": 62,
+    "product_attribute_values": 63,
+    "product_variant_attributes": 64
 }

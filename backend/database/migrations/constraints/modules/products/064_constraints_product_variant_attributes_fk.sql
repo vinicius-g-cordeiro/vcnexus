@@ -1,0 +1,2 @@
+
+ALTER TABLE "product_variant_attributes" ADD CONSTRAINT "fk_product_variant_attribute_value_attribute_value_id"  FOREIGN KEY ("attribute_value_id") REFERENCES "product_attribute_values" ("id") ON UPDATE NO ACTION ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED ;

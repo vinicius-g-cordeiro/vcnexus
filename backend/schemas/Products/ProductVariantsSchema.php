@@ -21,7 +21,7 @@ use App\Shared\Schema\Attributes\TenantScoped;
 
 #[Auditable(created_by: 'created_by', updated_by: 'updated_by', deleted_by : 'deleted_by', deleted_reason: 'deleted_reason')]
 #[TenantScoped(tenant_id: 'tenant_id', nullable: true)]
-#[ForeignKey(name: 'fk_product_variant_product_id', foreignKeys: ['product_id'], references: 'products', columns: ['id'], actionOnUpdate: false, deleteAction: 'ON DELETE CASCADE', deferred: true)]
+#[ForeignKey(name: 'fk_product_variant_product_id', foreignKeys: ['product_id'], references: 'products', columns: ['id'], actionOnUpdate: false, deleteAction: 'CASCADE', deferred: true)]
 final class ProductVariantsSchema extends AbstractSchema
 {
     public string $table = 'product_variants';

@@ -1,0 +1,2 @@
+
+ALTER TABLE "product_variants" ADD CONSTRAINT "fk_product_variant_product_id"  FOREIGN KEY ("product_id") REFERENCES "products" ("id") ON UPDATE NO ACTION ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED ;
