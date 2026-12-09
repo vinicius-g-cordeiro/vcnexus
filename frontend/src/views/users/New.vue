@@ -194,9 +194,9 @@ async function handleCreate() {
         }
 
         if (draft.profile.avatarFile) payload.append('avatar', draft.profile.avatarFile)
-        const { uuid } = await userStore.createUser(payload)
-        if(uuid){
-            router.push({ name: 'users.view'})
+        const ok = await userStore.createUser(payload)
+        if(ok){
+            router.push({ name: 'users.index'})
         }
     } catch (err) {
         submitError.value = err?.response?.data?.message ?? 'Failed to create user. Please check the required fields and try again.'
